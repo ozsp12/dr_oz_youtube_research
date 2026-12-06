@@ -1,0 +1,70 @@
+table,column,unit,definition,missing_value
+observables.csv,model,text,Preset identifier; join to model_summary.csv using key.,none
+observables.csv,z,1,Redshift z=1/a-1; negative values occur only in the future history table.,none
+observables.csv,a,1,Scale factor with a=1 at the present epoch.,none
+observables.csv,H_km_s_Mpc,km s^-1 Mpc^-1,Expansion rate H(a)=H0 E(a).,none
+observables.csv,E,1,Dimensionless expansion rate H/H0.,none
+observables.csv,age_Gyr,Gyr,"Cosmic time since a=0, integrated from zero, not the grid cutoff; Milne origin is a coordinate boundary.",none
+observables.csv,lookback_Gyr,Gyr,Positive elapsed time between emission and the present for z>=0.,none
+observables.csv,D_C_Mpc,Mpc,Line-of-sight comoving distance.,none
+observables.csv,D_M_Mpc,Mpc,Transverse comoving distance with the appropriate curvature mapping.,none
+observables.csv,D_A_Mpc,Mpc,Angular-diameter distance D_M/(1+z).,none
+observables.csv,D_L_Mpc,Mpc,Luminosity distance (1+z) D_M.,none
+observables.csv,mu_mag,mag,Distance modulus 5 log10(D_L/Mpc)+25; undefined at z=0 (empty cell).,empty cell; undefined or not applicable
+observables.csv,q,1,Deceleration parameter -a a_ddot/a_dot^2; q<0 is acceleration.,none
+observables.csv,omega_r,1,Fractional radiation contribution to E(a)^2 at the given epoch.,none
+observables.csv,omega_m,1,Fractional pressureless matter contribution to E(a)^2 at the given epoch.,none
+observables.csv,omega_k,1,"Fractional effective curvature contribution; may be negative, not material energy contribution to E(a)^2 at the given epoch.",none
+observables.csv,omega_de,1,Fractional dark energy contribution to E(a)^2 at the given epoch.,none
+expansion_history.csv,model,text,Preset identifier; join to model_summary.csv using key.,none
+expansion_history.csv,a,1,Scale factor with a=1 at the present epoch.,none
+expansion_history.csv,z,1,Redshift z=1/a-1; negative values occur only in the future history table.,none
+expansion_history.csv,age_Gyr,Gyr,"Cosmic time since a=0, integrated from zero, not the grid cutoff; Milne origin is a coordinate boundary.",none
+expansion_history.csv,H_km_s_Mpc,km s^-1 Mpc^-1,Expansion rate H(a)=H0 E(a).,none
+expansion_history.csv,E,1,Dimensionless expansion rate H/H0.,none
+expansion_history.csv,q,1,Deceleration parameter -a a_ddot/a_dot^2; q<0 is acceleration.,none
+expansion_history.csv,w_de,1,CPL dark-energy equation of state w0+wa(1-a); inert when omega_de0=0.,none
+expansion_history.csv,omega_r,1,Fractional radiation contribution to E(a)^2 at the given epoch.,none
+expansion_history.csv,omega_m,1,Fractional pressureless matter contribution to E(a)^2 at the given epoch.,none
+expansion_history.csv,omega_k,1,"Fractional effective curvature contribution; may be negative, not material energy contribution to E(a)^2 at the given epoch.",none
+expansion_history.csv,omega_de,1,Fractional dark energy contribution to E(a)^2 at the given epoch.,none
+model_summary.csv,key,text,Unique preset identifier.,none
+model_summary.csv,label,text,Readable model name.,none
+model_summary.csv,kind,text,Illustrative scenario or analytic benchmark.,none
+model_summary.csv,H0_km_s_Mpc,km s^-1 Mpc^-1,Chosen present expansion rate.,none
+model_summary.csv,omega_m0,1,Present pressureless matter parameter. Curvature-inclusive fractions sum to one.,none
+model_summary.csv,omega_r0,1,Present radiation parameter. Curvature-inclusive fractions sum to one.,none
+model_summary.csv,omega_k0,1,"Present effective curvature contribution; may be negative, not material energy parameter. Curvature-inclusive fractions sum to one.",none
+model_summary.csv,omega_de0,1,Present dark energy parameter. Curvature-inclusive fractions sum to one.,none
+model_summary.csv,w0,1,Present CPL equation-of-state coefficient; inert if omega_de0=0.,none
+model_summary.csv,wa,1,CPL time-variation coefficient; inert if omega_de0=0.,none
+model_summary.csv,age0_Gyr,Gyr,Present cosmic time at a=1.,none
+model_summary.csv,q0,1,Present deceleration parameter.,none
+model_summary.csv,z_acceleration,1,Redshift of a unique deceleration-to-acceleration crossing within the history interval; empty when absent or ambiguous.,empty cell; undefined or not applicable
+model_summary.csv,z_radiation_matter_equality,1,"Redshift where radiation and matter densities agree, if both nonzero and within the history interval.",empty cell; undefined or not applicable
+model_summary.csv,z_matter_dark_energy_equality,1,Redshift of a unique matter/dark-energy density equality in the history interval; empty if absent or ambiguous.,empty cell; undefined or not applicable
+model_summary.csv,acceleration_crossings_in_domain,count,Number of deceleration-to-acceleration sign crossings in the scale-factor history interval.,none
+model_summary.csv,matter_dark_energy_crossings_in_domain,count,Number of matter/dark-energy equality crossings in the scale-factor history interval.,none
+selected_redshifts.csv,model,text,Preset identifier; join to model_summary.csv using key.,none
+selected_redshifts.csv,z,1,Redshift z=1/a-1; negative values occur only in the future history table.,none
+selected_redshifts.csv,a,1,Scale factor with a=1 at the present epoch.,none
+selected_redshifts.csv,H_km_s_Mpc,km s^-1 Mpc^-1,Expansion rate H(a)=H0 E(a).,none
+selected_redshifts.csv,E,1,Dimensionless expansion rate H/H0.,none
+selected_redshifts.csv,age_Gyr,Gyr,"Cosmic time since a=0, integrated from zero, not the grid cutoff; Milne origin is a coordinate boundary.",none
+selected_redshifts.csv,lookback_Gyr,Gyr,Positive elapsed time between emission and the present for z>=0.,none
+selected_redshifts.csv,D_C_Mpc,Mpc,Line-of-sight comoving distance.,none
+selected_redshifts.csv,D_M_Mpc,Mpc,Transverse comoving distance with the appropriate curvature mapping.,none
+selected_redshifts.csv,D_A_Mpc,Mpc,Angular-diameter distance D_M/(1+z).,none
+selected_redshifts.csv,D_L_Mpc,Mpc,Luminosity distance (1+z) D_M.,none
+selected_redshifts.csv,mu_mag,mag,Distance modulus 5 log10(D_L/Mpc)+25; undefined at z=0 (empty cell).,empty cell; undefined or not applicable
+selected_redshifts.csv,q,1,Deceleration parameter -a a_ddot/a_dot^2; q<0 is acceleration.,none
+selected_redshifts.csv,omega_r,1,Fractional radiation contribution to E(a)^2 at the given epoch.,none
+selected_redshifts.csv,omega_m,1,Fractional pressureless matter contribution to E(a)^2 at the given epoch.,none
+selected_redshifts.csv,omega_k,1,"Fractional effective curvature contribution; may be negative, not material energy contribution to E(a)^2 at the given epoch.",none
+selected_redshifts.csv,omega_de,1,Fractional dark energy contribution to E(a)^2 at the given epoch.,none
+validation.csv,check,text,Name of the numerical validation.,none
+validation.csv,model,text,Preset identifier; join to model_summary.csv using key.,none
+validation.csv,error,see details,Measured residual or relative error; see each check's details for normalization.,none
+validation.csv,tolerance,same as error,"Numerical acceptance threshold, not observational uncertainty.",none
+validation.csv,passed,boolean,true when the validation passes; false causes a nonzero script exit.,none
+validation.csv,details,text,"Definition, normalization and interpretation of the validation residual.",none

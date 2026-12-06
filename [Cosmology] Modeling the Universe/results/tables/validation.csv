@@ -1,0 +1,80 @@
+check,model,error,tolerance,passed,details
+friedmann_closure,lcdm_flat,1.110223024625157e-16,5e-13,true,Max absolute residual of the normalized Friedmann density sum.
+hubble_normalization,lcdm_flat,1.110223024625157e-16,5e-13,true,E(1)=1 with dark-energy density derived from closure.
+distance_duality,lcdm_flat,1.768872824980308e-16,5e-13,true,"Max |DL-(1+z)^2 DA| / max(|DL|,c/H0); scale-aware relative residual."
+independent_age_lookback_integrals,lcdm_flat,2.543382448763461e-16,5e-09,true,Direct age and direct lookback quadratures sum to the present age.
+time_monotonicity,lcdm_flat,0,1e-13,true,Age increases with a and lookback increases with z on the expanding branch.
+q_finite_difference,lcdm_flat,2.168409896086132e-11,2e-07,true,"Five-point derivative of ln E with respect to ln a, independent of q formula."
+nearby_hubble_law,lcdm_flat,2.250900033029524e-08,5e-07,true,DC(z)/(c z/H0) approaches 1; finite-z truncation is O(z).
+quadrature_tolerance_refinement,lcdm_flat,0,5e-09,true,Relative change when quadrature relative and absolute tolerances are reduced tenfold.
+friedmann_closure,lcdm_open,2.220446049250313e-16,5e-13,true,Max absolute residual of the normalized Friedmann density sum.
+hubble_normalization,lcdm_open,1.110223024625157e-16,5e-13,true,E(1)=1 with dark-energy density derived from closure.
+distance_duality,lcdm_open,1.470885083703132e-16,5e-13,true,"Max |DL-(1+z)^2 DA| / max(|DL|,c/H0); scale-aware relative residual."
+independent_age_lookback_integrals,lcdm_open,2.543382448763461e-16,5e-09,true,Direct age and direct lookback quadratures sum to the present age.
+time_monotonicity,lcdm_open,0,1e-13,true,Age increases with a and lookback increases with z on the expanding branch.
+q_finite_difference,lcdm_open,2.091160578032714e-11,2e-07,true,"Five-point derivative of ln E with respect to ln a, independent of q formula."
+nearby_hubble_law,lcdm_open,2.500900020407926e-08,5e-07,true,DC(z)/(c z/H0) approaches 1; finite-z truncation is O(z).
+quadrature_tolerance_refinement,lcdm_open,0,5e-09,true,Relative change when quadrature relative and absolute tolerances are reduced tenfold.
+friedmann_closure,lcdm_closed,2.220446049250313e-16,5e-13,true,Max absolute residual of the normalized Friedmann density sum.
+hubble_normalization,lcdm_closed,0,5e-13,true,E(1)=1 with dark-energy density derived from closure.
+distance_duality,lcdm_closed,1.437479051733828e-16,5e-13,true,"Max |DL-(1+z)^2 DA| / max(|DL|,c/H0); scale-aware relative residual."
+independent_age_lookback_integrals,lcdm_closed,2.543382448763461e-16,5e-09,true,Direct age and direct lookback quadratures sum to the present age.
+time_monotonicity,lcdm_closed,0,1e-13,true,Age increases with a and lookback increases with z on the expanding branch.
+q_finite_difference,lcdm_closed,2.557054568086414e-11,2e-07,true,"Five-point derivative of ln E with respect to ln a, independent of q formula."
+nearby_hubble_law,lcdm_closed,2.000900045651122e-08,5e-07,true,DC(z)/(c z/H0) approaches 1; finite-z truncation is O(z).
+quadrature_tolerance_refinement,lcdm_closed,2.266995381721491e-16,5e-09,true,Relative change when quadrature relative and absolute tolerances are reduced tenfold.
+friedmann_closure,wcdm_flat,1.110223024625157e-16,5e-13,true,Max absolute residual of the normalized Friedmann density sum.
+hubble_normalization,wcdm_flat,1.110223024625157e-16,5e-13,true,E(1)=1 with dark-energy density derived from closure.
+distance_duality,wcdm_flat,2.087964008374061e-16,5e-13,true,"Max |DL-(1+z)^2 DA| / max(|DL|,c/H0); scale-aware relative residual."
+independent_age_lookback_integrals,wcdm_flat,1.271691224381731e-16,5e-09,true,Direct age and direct lookback quadratures sum to the present age.
+time_monotonicity,wcdm_flat,0,1e-13,true,Age increases with a and lookback increases with z on the expanding branch.
+q_finite_difference,wcdm_flat,1.798272641906351e-11,2e-07,true,"Five-point derivative of ln E with respect to ln a, independent of q formula."
+nearby_hubble_law,wcdm_flat,2.775832441681558e-08,5e-07,true,DC(z)/(c z/H0) approaches 1; finite-z truncation is O(z).
+quadrature_tolerance_refinement,wcdm_flat,0,5e-09,true,Relative change when quadrature relative and absolute tolerances are reduced tenfold.
+friedmann_closure,cpl_flat,2.220446049250313e-16,5e-13,true,Max absolute residual of the normalized Friedmann density sum.
+hubble_normalization,cpl_flat,1.110223024625157e-16,5e-13,true,E(1)=1 with dark-energy density derived from closure.
+distance_duality,cpl_flat,1.755219207593701e-16,5e-13,true,"Max |DL-(1+z)^2 DA| / max(|DL|,c/H0); scale-aware relative residual."
+independent_age_lookback_integrals,cpl_flat,2.543382448763461e-16,5e-09,true,Direct age and direct lookback quadratures sum to the present age.
+time_monotonicity,cpl_flat,0,1e-13,true,Age increases with a and lookback increases with z on the expanding branch.
+q_finite_difference,cpl_flat,2.598987691726506e-11,2e-07,true,"Five-point derivative of ln E with respect to ln a, independent of q formula."
+nearby_hubble_law,cpl_flat,2.77583251939717e-08,5e-07,true,DC(z)/(c z/H0) approaches 1; finite-z truncation is O(z).
+quadrature_tolerance_refinement,cpl_flat,0,5e-09,true,Relative change when quadrature relative and absolute tolerances are reduced tenfold.
+friedmann_closure,einstein_de_sitter,0,5e-13,true,Max absolute residual of the normalized Friedmann density sum.
+hubble_normalization,einstein_de_sitter,0,5e-13,true,E(1)=1 with dark-energy density derived from closure.
+distance_duality,einstein_de_sitter,2.211136000048634e-16,5e-13,true,"Max |DL-(1+z)^2 DA| / max(|DL|,c/H0); scale-aware relative residual."
+independent_age_lookback_integrals,einstein_de_sitter,2.543382448763461e-16,5e-09,true,Direct age and direct lookback quadratures sum to the present age.
+time_monotonicity,einstein_de_sitter,0,1e-13,true,Age increases with a and lookback increases with z on the expanding branch.
+q_finite_difference,einstein_de_sitter,1.237787650154587e-11,2e-07,true,"Five-point derivative of ln E with respect to ln a, independent of q formula."
+nearby_hubble_law,einstein_de_sitter,7.499999377102995e-08,5e-07,true,DC(z)/(c z/H0) approaches 1; finite-z truncation is O(z).
+quadrature_tolerance_refinement,einstein_de_sitter,0,5e-09,true,Relative change when quadrature relative and absolute tolerances are reduced tenfold.
+friedmann_closure,radiation_only,0,5e-13,true,Max absolute residual of the normalized Friedmann density sum.
+hubble_normalization,radiation_only,0,5e-13,true,E(1)=1 with dark-energy density derived from closure.
+distance_duality,radiation_only,1.522866753156236e-16,5e-13,true,"Max |DL-(1+z)^2 DA| / max(|DL|,c/H0); scale-aware relative residual."
+independent_age_lookback_integrals,radiation_only,1.271691224381731e-16,5e-09,true,Direct age and direct lookback quadratures sum to the present age.
+time_monotonicity,radiation_only,0,1e-13,true,Age increases with a and lookback increases with z on the expanding branch.
+q_finite_difference,radiation_only,1.650368730565788e-11,2e-07,true,"Five-point derivative of ln E with respect to ln a, independent of q formula."
+nearby_hubble_law,radiation_only,9.99999900663795e-08,5e-07,true,DC(z)/(c z/H0) approaches 1; finite-z truncation is O(z).
+quadrature_tolerance_refinement,radiation_only,0,5e-09,true,Relative change when quadrature relative and absolute tolerances are reduced tenfold.
+friedmann_closure,milne,0,5e-13,true,Max absolute residual of the normalized Friedmann density sum.
+hubble_normalization,milne,0,5e-13,true,E(1)=1 with dark-energy density derived from closure.
+distance_duality,milne,2.136246530396162e-16,5e-13,true,"Max |DL-(1+z)^2 DA| / max(|DL|,c/H0); scale-aware relative residual."
+independent_age_lookback_integrals,milne,2.543382448763461e-16,5e-09,true,Direct age and direct lookback quadratures sum to the present age.
+time_monotonicity,milne,0,1e-13,true,Age increases with a and lookback increases with z on the expanding branch.
+q_finite_difference,milne,8.251843652828939e-12,2e-07,true,"Five-point derivative of ln E with respect to ln a, independent of q formula."
+nearby_hubble_law,milne,4.999999658750198e-08,5e-07,true,DC(z)/(c z/H0) approaches 1; finite-z truncation is O(z).
+quadrature_tolerance_refinement,milne,0,5e-09,true,Relative change when quadrature relative and absolute tolerances are reduced tenfold.
+analytic_age,einstein_de_sitter,4.845961307413639e-16,5e-09,true,Exact finite-origin age for the single-component benchmark.
+analytic_hubble,einstein_de_sitter,2.336208292388845e-16,5e-13,true,Exact single-component scaling of H/H0.
+analytic_radial_distance,einstein_de_sitter,2.309843290825354e-16,5e-09,true,Analytic radial comoving distance for the benchmark.
+analytic_transverse_distance,einstein_de_sitter,2.309843290825354e-16,5e-09,true,"Analytic transverse distance, including Milne's open geometry."
+analytic_age,radiation_only,0,5e-09,true,Exact finite-origin age for the single-component benchmark.
+analytic_hubble,radiation_only,1.220703125e-16,5e-13,true,Exact single-component scaling of H/H0.
+analytic_radial_distance,radiation_only,2.261777989330703e-16,5e-09,true,Analytic radial comoving distance for the benchmark.
+analytic_transverse_distance,radiation_only,2.261777989330703e-16,5e-09,true,"Analytic transverse distance, including Milne's open geometry."
+analytic_age,milne,1.56478186873324e-16,5e-09,true,Exact finite-origin age for the single-component benchmark.
+analytic_hubble,milne,1.640792712788826e-16,5e-13,true,Exact single-component scaling of H/H0.
+analytic_radial_distance,milne,2.219186142229985e-16,5e-09,true,Analytic radial comoving distance for the benchmark.
+analytic_transverse_distance,milne,9.092202823037057e-16,5e-09,true,"Analytic transverse distance, including Milne's open geometry."
+analytic_matter_lambda_age,analytic_flat_matter_lambda,4.39634398332454e-16,5e-09,true,Exact asinh age for flat matter+Lambda with radiation set to zero.
+curvature_flat_limit,Omega_k=-1e-08,1.433015380140898e-08,2e-07,true,Distance continuity as signed curvature tends to zero; closure changes Lambda consistently.
+curvature_flat_limit,Omega_k=+1e-08,1.433015353419527e-08,2e-07,true,Distance continuity as signed curvature tends to zero; closure changes Lambda consistently.

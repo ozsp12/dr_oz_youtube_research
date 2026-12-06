@@ -8,6 +8,7 @@ Materials are organized in thematic folders containing lecture notes and complem
 
 1. [[Analysis] Derivatives of Maps](%5BAnalysis%5D%20Derivatives%20of%20Maps/) — Fréchet differentiability, the Jacobian matrix, the chain rule, tensors, and differential operators.
 2. [[PDE] Flows, Conservation Laws, and Spectral Methods](%5BPDE%5D%20Flows%2C%20Conservation%20Laws%2C%20and%20Spectral%20Methods/) — Ten reconstructed exercises and worked solutions on transport, conservation laws, continuum kinematics, differential operators, characteristics, and spectral methods.
+3. [[Cosmology] Modeling the Universe](%5BCosmology%5D%20Modeling%20the%20Universe/) — Reproducible FLRW simulations, cosmological ages and distances, numerical validation, CSV tables, and figure assets.
 
 ## About the author
 
