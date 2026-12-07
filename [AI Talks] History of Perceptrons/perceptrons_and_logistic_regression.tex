@@ -1,0 +1,642 @@
+% Compile with latexmk -xelatex perceptrons_and_logistic_regression.tex.
+% A standard LuaLaTeX installation also supports this source.
+% Keep the figures/ directory beside the source when compiling.
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=23mm,headheight=15pt,headsep=6mm,footskip=10mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\usepackage{amsmath}
+\usepackage{unicode-math}
+\setmathfont{Latin Modern Math}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{placeins}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage{hyperref}
+\usepackage[nameinlink,noabbrev,capitalise]{cleveref}
+
+\definecolor{ink}{HTML}{17253A}
+\definecolor{muted}{HTML}{4E6072}
+\definecolor{linkblue}{HTML}{205A85}
+\hypersetup{
+  colorlinks=true,linkcolor=linkblue,citecolor=linkblue,urlcolor=linkblue,
+  pdftitle={Perceptrons, Logistic Regression and Predictive Modelling},
+  pdfauthor={Osvaldo L. Santos-Pereira},
+  pdfsubject={Linear separability, Bishop Exercise 4.14, and predictive modelling}
+}
+\urlstyle{same}
+\graphicspath{{figures/}}
+\captionsetup{font=small,labelfont={bf,sf},justification=justified,
+  singlelinecheck=false,skip=7pt}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{2pt plus 1pt}
+\setlength{\textfloatsep}{14pt plus 3pt minus 3pt}
+\setlength{\intextsep}{12pt plus 3pt minus 3pt}
+\setlength{\abovecaptionskip}{6pt}
+\renewcommand{\arraystretch}{1.18}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+\renewcommand{\topfraction}{.87}
+\renewcommand{\bottomfraction}{.72}
+\renewcommand{\textfraction}{.12}
+\renewcommand{\floatpagefraction}{.69}
+\widowpenalty=10000
+\clubpenalty=10000
+\allowdisplaybreaks[1]
+\emergencystretch=1em
+
+\pagestyle{fancy}
+\fancyhf{}
+% LaTeX 2022-06 and later expose the first section mark on each page.
+% A page without a new mark inherits the mark at the top of the page.
+\fancyhead[L]{\small\sffamily\color{muted}\nouppercase{\FirstMark{2e-left}}}
+\fancyfoot[C]{\small\sffamily\color{muted}\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\fancypagestyle{plain}{%
+  \fancyhf{}\fancyfoot[C]{\small\sffamily\color{muted}\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{\z@}%
+  {-2.7ex \@plus -.8ex \@minus -.2ex}{1.05ex \@plus .2ex}%
+  {\normalfont\sffamily\Large\bfseries\color{ink}}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}%
+  {-2.3ex \@plus -.6ex \@minus -.2ex}{.8ex \@plus .2ex}%
+  {\normalfont\sffamily\large\bfseries\color{ink}}}
+\makeatother
+
+\newcommand{\be}{\begin{equation}}
+\newcommand{\ee}{\end{equation}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert_2}
+\newcommand{\ind}{\symbf{1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+\thispagestyle{plain}
+
+\begin{center}
+  {\sffamily\bfseries\color{ink}\fontsize{27}{31}\selectfont
+  Perceptrons, Logistic Regression\\
+  and Predictive Modelling\par}
+  \vspace{8pt}
+  {\large\color{muted} Historical foundations and the geometry of Bishop's Exercise 4.14\par}
+  \vspace{13pt}
+  {\large Osvaldo L. Santos-Pereira, PhD\par}
+  \vspace{3pt}
+  {\small 6 December 2026\par}
+\end{center}
+
+\begin{abstract}
+Linear classification raises different questions about representation, learning, and statistical estimation. The perceptron correction rule makes finitely many mistakes on strictly linearly separable data. Under the same separability assumption, the unregularised logistic likelihood approaches its supremum of \(1\) only as the parameter norm diverges, so no finite maximiser exists. We develop both results and give a worked proof of Exercise 4.14 in Christopher M. Bishop's \emph{Pattern Recognition and Machine Learning}. Synthetic customer records locate the weight vector, decision boundary, and signed distance in feature space. The exclusive-or (XOR) example shows how a feature interaction can restore linear separability in an expanded representation even when marginal associations vanish. Historical examples from actuarial science, astronomy, credit, weather, medicine, and translation place these results in the wider practice of prediction from observations. The final sections examine imbalanced tabular data, decisions about commercial interventions, and the evidence for general-purpose language models and specialised predictors in selected workflows.
+\end{abstract}
+
+\section{Introduction}
+
+This note accompanies a recorded conversation between the author and an artificial intelligence (AI) voice assistant, published on YouTube \cite{video}. It develops and corrects the spoken material, drawing on two Substack notes on perceptron history and Bishop's exercises on linear classification \cite{note-perceptrons,note-bishop}. A model can assign every training case its correct class while its fitting problem has no finite optimum. Exercise 4.14 makes this situation transparent with a linear score and a single scale parameter \cite[pp.~204--207 and 222]{bishop}. The same setting lets us ask how the representation makes separation possible, what convergence means for each training rule, and what can be inferred from successful classification on a finite sample.
+
+These questions also arise in sales, credit, and other applied prediction problems. An outcome can depend on the combination of two variables even if each contributes little marginal information. A score can rank customers well and still need calibration before it is used as a probability. An intervention can alter the outcome that a score was trained to predict. Each conclusion depends on the outcome definition, the information available at prediction time, and the population in which the model is evaluated.
+
+\subsection*{Corrections to the recording}
+
+At 6:34, the assistant described the chest-radiograph comparison as agreement with a reference. The study's endpoint was reader-rated acceptability, as discussed in \cref{sec:medical}. At 20:04, the assistant called Durand's credit example an exclusive-or (XOR) trap. Durand's results illustrate confounding by aggregation, as discussed in \cref{sec:history}. In XOR, the direction of association reverses across groups.
+
+The first paraphrase of Exercise 4.14, around 22:07, was inaccurate. The reading at 24:55 gives the correct statement. At 37:02, the boundary equation \(\symbf{w}^{\mathsf T}\phi(\symbf{x})=0\) was discussed as a possible optimality condition. \Cref{sec:logistic} explains that the equation defines the boundary for each positive scale of a separating vector.
+
+At 41:47, the value rendered in the transcript as about 47 feature units should read \(0.47\) feature units. At 43:35, the displacement \(\phi(\symbf{x})-Q\) was described as an estimate. As explained in \cref{sec:distance}, \(Q\) is the foot of the perpendicular and the estimated probability of class \(1\) is \(\sigma(s)\).
+
+\section{Statistical prediction before machine learning}
+\label{sec:history}
+
+Several traditions developed methods for forecasting outcomes or estimating quantities from observations. The relevant distinction concerns what is supplied by a scientific theory, what is estimated from data, and how those two sources of structure enter the prediction. \Cref{tab:history} gives examples that predate contemporary machine-learning terminology.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Early examples of prediction and classification from observations.}
+\label{tab:history}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.21\linewidth}YY@{}}
+\toprule
+\textbf{Application} & \textbf{Structure of the model} & \textbf{What the observations supplied} \\
+\midrule
+Life annuities (1693) & Discounted future payments conditional on survival to each payment date. & Halley's Breslau life table supplied age-specific survival information \cite{halley}. \\
+Comet orbits (1805) & An orbital model and a least-squares criterion for fitting observations. & Measurements constrained the orbit and the adjustments to its parameters in Legendre's treatment \cite{legendre}. \\
+Iris species (1936) & A linear discriminant that weights measurements of specimens. & Measurements from labelled specimens determined the coefficients in Fisher's discriminant \cite{fisher}. \\
+Consumer instalment credit (1941) & Statistical formulas for discriminating between loans with different outcomes. & Previously issued loans and their observed outcomes supplied the evidence for Durand's study \cite{durand}. \\
+Weather (1950--1972) & Numerical atmospheric equations, later supplemented by fitted relationships in model output statistics. & Observations supplied atmospheric initial conditions and, in the statistical stage, evidence linking numerical forecasts to local outcomes \cite{charney,glahn}. \\
+Clinical diagnosis (1959--1972) & Logic and probability for diagnostic reasoning, followed by computer-aided diagnosis evaluated in practice. & De Dombal and colleagues prospectively compared diagnostic performance in 304 patients presenting with acute abdominal pain \cite{ledley,dombal}. \\
+Machine translation (1990) & A probabilistic model for translation between French and English. & Parallel Canadian parliamentary text supplied examples from which to estimate the model \cite{brown-translation}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Halley's example combines an empirical survival schedule with the mathematics of discounting. In Legendre's orbital work, the equations of motion constrain the possible paths and observations determine which path fits. Fisher's iris discriminant estimates a decision rule from labelled measurements. Durand likewise used observed outcomes to investigate statistical prediction in credit. The atmospheric equations used by Charney, Fj{\o}rtoft, and von Neumann and the model output statistics of Glahn and Lowry illustrate a hybrid. A numerical weather model produces predictors, and statistical relationships connect those predictors with events such as precipitation at a particular station.
+
+Durand drew attention to the fact that repayment records come from loans that lenders had already approved. A score fitted on such a sample learns about the loans represented there. Applying it to applicants who would previously have been rejected raises an additional question about the population to which the fitted relationship applies. Durand also reported that a comparison pooled across used-car prices obscured the relationship between contract maturity and repossession. Within more comparable price groups, shorter contracts tended to have lower repossession rates. Short contracts were more prevalent among cheaper cars, which had higher repossession rates in the data \cite[ch.~4, pp.~89--90]{durand}. This is an example of aggregation obscuring a conditional association. In the XOR mechanism of \cref{sec:xor}, the direction of association itself reverses across groups.
+
+\section{The perceptron}
+\label{sec:perceptron}
+
+McCulloch and Pitts used logical rules to model the operation of networks of idealised neurons \cite{mcculloch}. Rosenblatt's perceptron was an adaptive, probabilistic model with sensory, association, and response units \cite{rosenblatt}. The single threshold classifier used below isolates the score and correction rule studied in convergence analyses. The historical system supplies the setting for the mathematical problem of finding a discriminant from examples.
+
+\subsection{Observations, features, and class labels}
+
+Let \(\mathcal X\) be the space of raw observations and let \(\phi\colon\mathcal X\to\R^p\) be a fixed feature map. For an observation \(\symbf{x}\), the vector \(\symbf{z}=\phi(\symbf{x})\) has \(p\) coordinates. Each coordinate is a function of the observation. The coordinates can be measurements, transformations of measurements, indicator variables, or interactions. Bishop calls the coordinate functions basis functions in this setting \cite[\S4.3.1]{bishop}. The feature space is the ambient \(\R^p\), and \(\phi(\symbf{x})\) is one point in it. The image \(\phi(\mathcal X)\) need not be a linear subspace. For example, the customer feature \(v\) in \cref{sec:feature-example} takes only the values \(0\) and \(1\).
+
+Write \(\symbf{x}_i\) for the raw data of case \(i\) and \(t_i\in\{0,1\}\) for its recorded class. For \(n\) cases, the raw training sample and the corresponding feature matrix are
+\be
+\mathcal D=\bigl((\symbf{x}_i,t_i)\bigr)_{i=1}^{n},
+\qquad
+\Phi=\begin{pmatrix}
+\phi(\symbf{x}_1)^{\mathsf T}\\[-2pt]
+\vdots\\[-2pt]
+\phi(\symbf{x}_n)^{\mathsf T}
+\end{pmatrix}.
+\label{eq:sample}
+\ee
+The rows of \(\Phi\) contain the predictors. The target vector \(\symbf{t}=(t_1,\ldots,t_n)^{\mathsf T}\) supplies the outcomes used in fitting. Both the map \(\phi\) and the timing of its inputs matter. At prediction time a new case supplies \(\symbf{x}\), and the outcome \(t\) will be observed or recorded separately.
+
+Let \(\symbf{w}\in\R^p\) be the coefficient vector. The score \(s_{\symbf{w}}\) assigns one weight to each feature and adds the contributions,
+\be
+s_{\symbf{w}}(\symbf{x})=
+\symbf{w}^{\mathsf T}\phi(\symbf{x})=\sum_{j=1}^{p}w_j\phi_j(\symbf{x}).
+\label{eq:score}
+\ee
+We assign class 1 on the positive side and class 0 on the negative side. A convention is needed for ties. An intercept is incorporated in Bishop's notation by setting one component of \(\phi\) equal to \(1\), so its coefficient contributes the same constant to every score.
+
+For the convergence proof, set \(\tilde{y}_i=2t_i-1\) so that the class labels are \(-1\) and \(+1\).\footnote{Bishop uses \(y_n=\sigma(\symbf{w}^{\mathsf T}\phi(\symbf{x}_n))\), where \(\sigma\) is the logistic sigmoid, for the fitted probability of class \(1\). The tilde here identifies the signed observed label.} The sample is \emph{strictly linearly separable} in the chosen features if some \(\symbf{w}_*\) satisfies
+\be
+\tilde{y}_i\,\symbf{w}_*^{\mathsf T}\phi(\symbf{x}_i)>0
+\qquad\text{for every }i.
+\label{eq:separation}
+\ee
+The inequality requires all training examples to lie strictly on their respective sides of the decision surface. On a finite sample, the smallest of these signed scores is positive. Its normalised form will quantify the difficulty of the perceptron's learning problem.
+
+\subsection{The finite mistake bound}
+
+Let \(\rho_{\max}=\max_i\norm{\symbf{z}_i}\) be the largest Euclidean norm of the feature vectors \(\symbf{z}_i=\phi(\symbf{x}_i)\). If an intercept is embedded as a unit constant feature, then \(\rho_{\max}\ge1\). The homogeneous score in \cref{eq:score} gives a separating hyperplane through the origin of the ambient \(\R^p\). Let \(\symbf{a}\) be a unit reference separator with margin \(\gamma=\min_i\tilde{y}_i\symbf{a}^{\mathsf T}\symbf{z}_i>0\). The margin is that of \(\symbf{a}\) and may be smaller than the maximum margin. Start with \(\symbf{w}_0=\symbf{0}\), and count each tie or mistake as an occasion for a correction. If case \(i\) gives \(\tilde{y}_i\symbf{w}_m^{\mathsf T}\symbf{z}_i\le0\) when \(m\) corrections have already been made, update by
+\be
+\symbf{w}_{m+1}=\symbf{w}_m+\tilde{y}_i\symbf{z}_i.
+\label{eq:perceptron-update}
+\ee
+For a positive case this adds its feature vector, and for a negative case it subtracts it. The analysis tracks progress along the reference separator and the total length of the updated vector.
+
+Taking the dot product of \cref{eq:perceptron-update} with \(\symbf{a}\) increases the projection by at least \(\gamma\) at each correction. Squaring the Euclidean norm increases it by at most \(\rho_{\max}^{2}\), since the cross-term is \(2\tilde{y}_i\symbf{w}_m^{\mathsf T}\symbf{z}_i\le0\). After \(M\) corrections,
+\be
+\symbf{a}^{\mathsf T}\symbf{w}_M\ge M\gamma,
+\qquad
+\norm{\symbf{w}_M}^2\le M\rho_{\max}^{2}.
+\label{eq:perceptron-ineq}
+\ee
+Cauchy--Schwarz bounds \(\symbf{a}^{\mathsf T}\symbf{w}_M\) by \(\norm{\symbf{w}_M}\). Thus \(M\gamma\le\sqrt{M}\rho_{\max}\), which yields \(M\le\rho_{\max}^{2}/\gamma^2\) for \(M>0\). This is the finite mistake bound in the usual form of Novikoff's argument \cite{novikoff}. Repeated passes through the whole sample must eventually yield a pass with no correction. The particular separating vector can depend on the presentation order. For fixed \(\rho_{\max}\) and \(\gamma\), the bound is independent of the number of cases \(n\).
+
+\subsection{Extensions and limitations}
+
+Aizerman, Braverman, and Rozonoer studied potential functions in pattern recognition \cite{aizerman}. Their formulation is an antecedent of kernel methods, in which similarity evaluations stand in for dot products in a representation that can support nonlinear boundaries in the raw variables. Efron investigated the perceptron correction procedure when a separating vector fails to exist \cite{efron}. Block and Levin examined the boundedness of related iterative procedures for linear inequalities \cite{block}. These studies address the behaviour of the correction rule under different assumptions about the data.
+
+Minsky and Papert analysed representational limits of specified classes of perceptrons \cite{minsky}. Their work makes the choice of available features and connections part of the mathematical question. A multilayer network can construct intermediate representations. Whether it learns a useful one depends on the training procedure, the objective, and the data. Krauth and M\'ezard studied learning with optimal stability \cite{krauth}, a geometric criterion related to the margin of a separator. Maximising the margin later became central to support-vector classification \cite{cortes}. In \cref{sec:logistic}, a maximum-margin solution will also arise from the dynamics of logistic regression.
+
+\section{Geometry in feature space}
+\label{sec:geometry}
+
+A separating boundary is a line in two features and an ordinary plane in three. In dimension \(p\), the same equation specifies a hyperplane. The feature map determines the coordinate system for this statement. A straight boundary in feature space can correspond to a curved boundary in the original variables.
+
+\subsection{A separating plane and a feature table}
+\label{sec:feature-example}
+
+For the three-dimensional example in \cref{fig:plane}, take the feature map to be the identity, so the three observed coordinates are already the three features. With \(\symbf{w}=(1,1,1)^{\mathsf T}\), the score is \(s=x_1+x_2+x_3\). It takes the value \(2\) at \(A=(1,0,1)\), which belongs to class \(1\), and \(-2\) at \(B=(-1,-1,0)\), which belongs to class \(0\). The plane \(s=0\) places these two cases, and all other labelled points in the figure, on the required sides.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{Bishop_Separating_Plane_3D.png}
+\caption{Synthetic observations on opposite sides of \(x_1+x_2+x_3=0\). The weight vector \((1,1,1)^{\mathsf T}\) is normal to the separating plane.}
+\label{fig:plane}
+\end{figure}
+
+For an example with a nontrivial feature map, let \(x\) be the number of days since a customer's last purchase, recorded on the date at which we want to make a prediction. Define the first feature \(u\) as elapsed time in 30-day units and the second feature \(v\) as the indicator for more than 30 days. Then
+\be
+\phi(x)=(u,v)^{\mathsf T},
+\qquad
+u=x/30,\qquad v=\ind\{x>30\}.
+\label{eq:customer-map}
+\ee
+Here \(\ind\{\cdot\}\) equals one when its condition holds and zero otherwise. The label \(t\) is one if a purchase occurs in the following 30 days and zero otherwise. The four cases in \cref{fig:feature-table} have feature rows \((0.5,0),(1,0),(1.5,1),(2,1)\) and target column \((1,1,0,0)^{\mathsf T}\). The highlighted row for customer C illustrates the distinction between \(x=45\), the feature point \(\phi(45)=(1.5,1)^{\mathsf T}\), and the label \(t=0\).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{Bishop_Feature_Map_Training_Data.png}
+\caption{Four synthetic customer records. The two blue columns contain the features used for scoring. The last column contains the observed class for each case.}
+\label{fig:feature-table}
+\end{figure}
+
+Choose \(\symbf{w}=(1,-3)^{\mathsf T}\) to illustrate a separating vector. The score is \(u-3v\), so the four cases A through D give \(0.5,1,-1.5,-1\), respectively. On the line \(u-3v=0\), a tangent step such as \((3,1)^{\mathsf T}\) has dot product zero with \(\symbf{w}\). More generally, if \(\symbf{z}_1\) and \(\symbf{z}_2\) lie on a boundary of the form \(\symbf{w}^{\mathsf T}\symbf{z}=0\), then \(\symbf{w}^{\mathsf T}(\symbf{z}_1-\symbf{z}_2)=0\). Thus \(\symbf{w}\) is perpendicular to directions tangent to the decision surface.
+
+\subsection{Signed distance and the predicted probability}
+\label{sec:distance}
+
+For \(\symbf{w}\ne\symbf{0}\), set \(\widehat{\symbf{w}}=\symbf{w}/\norm{\symbf{w}}\). Let \(Q\) be the orthogonal projection of a feature point \(\symbf{z}=\phi(\symbf{x})\) onto the hyperplane \(\mathcal H=\{\symbf{z}':\symbf{w}^{\mathsf T}\symbf{z}'=0\}\). The vector \(\symbf{z}-Q\) is perpendicular to \(\mathcal H\). Its component along the unit normal gives a signed distance \(d\). Since \(\symbf{w}^{\mathsf T}Q=0\), we have
+\be
+d=\widehat{\symbf{w}}^{\mathsf T}(\symbf{z}-Q)
+  =\frac{\symbf{w}^{\mathsf T}\symbf{z}}{\norm{\symbf{w}}},
+\qquad
+s_{\symbf{w}}(\symbf{x})=\norm{\symbf{w}}\,d.
+\label{eq:signed-distance}
+\ee
+The point \(Q=\symbf{z}-d\widehat{\symbf{w}}\) is the foot of the perpendicular. The distance is positive in the direction of the unit normal and negative on the other side, and \(|d|=\norm{\symbf{z}-Q}\) is its ordinary length. The equivalence \(s_{\symbf{w}}(\symbf{x})=0\) if and only if \(d=0\) holds at every nonzero scale of the weight magnitude. At zero weights the score vanishes everywhere, so there is no distinguished normal direction.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{Bishop_Signed_Distance.png}
+\caption{Customer C lies on the negative side of \(u-3v=0\). The displacement from \(Q\) to C is antiparallel to the positive normal, so the signed distance is negative.}
+\label{fig:distance}
+\end{figure}
+
+For customer C, \(\norm{\symbf{w}}=\sqrt{10}\) and \(s=1.5-3=-1.5\). Hence \(d=-1.5/\sqrt{10}\simeq-0.474\) and \(Q=(1.65,0.55)^{\mathsf T}\), as in \cref{fig:distance}. The projection is a point in the ambient feature plane, so its second coordinate can lie between 0 and 1 even though the observed flag is binary. The observed feature point is C, and \(Q\) gives the position on the line from which the distance is measured. In logistic regression, the estimated probability is obtained by applying the sigmoid to the score. The observed quantity against which we evaluate that probability is the label \(t=0\) for this customer.
+
+If an intercept \(b\) is written separately and the nonconstant feature vector is \(\symbf{\psi}(\symbf{x})\), an affine score has the form \(s=b+\symbf{\beta}^{\mathsf T}\symbf{\psi}(\symbf{x})\), where \(\symbf{\beta}\) collects the nonconstant coefficients. The normal of the boundary in the nonconstant feature coordinates is \(\symbf{\beta}\). For \(\symbf{\beta}\ne\symbf{0}\), the signed distance in those coordinates is \(s/\norm{\symbf{\beta}}\). In an augmented representation with first coordinate \(1\), Bishop's dot product still gives the score. The appropriate norm for a geometric distance depends on the space in which the projection is taken.
+
+\FloatBarrier
+
+\section{XOR and interaction features}
+\label{sec:xor}
+
+The exclusive-or function has two binary inputs \(a,b\in\{0,1\}\) and sets \(t=1\) precisely when the inputs differ. The positive points \((0,1)\) and \((1,0)\) lie at two opposite corners of the unit square. The negative points \((0,0)\) and \((1,1)\) lie at the other two. The midpoint of each same-class segment is \((1/2,1/2)\). An affine score that was strictly positive at both positive corners would be positive at their midpoint because it preserves averages. The same score would have to be negative at the same midpoint by averaging over the two negative corners. The intersecting convex hulls therefore rule out separation by a single line, as illustrated in \cref{fig:xor}.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{XOR_Infographic.png}
+\caption{The two same-class segments for exclusive-or (XOR) intersect in the input plane. A nonlinear boundary in that plane can separate the four corners.}
+\label{fig:xor}
+\end{figure}
+
+For the four equally frequent input combinations, the class-1 rate is \(1/2\) for each value of \(a\), and it is also \(1/2\) for each value of \(b\). Each individual feature is independent of the target under this balanced design. The pair \((a,b)\) determines the target exactly. At \(b=0\) increasing \(a\) changes the class from \(0\) to \(1\), while at \(b=1\) it changes the class from \(1\) to \(0\). This reversal cancels the marginal association. A deterministic rule can therefore coexist with zero marginal correlation. Different frequencies for the four input combinations can give different marginal correlations.
+
+An interaction feature restores linear separability. Take \(\phi(a,b)=(1,a,b,ab)^{\mathsf T}\) and \(\symbf{w}=(-3/4,1,1,-2)^{\mathsf T}\), so that
+\be
+s(a,b)=a+b-2ab-\tfrac34.
+\label{eq:xor-score}
+\ee
+The score is \(1/4\) at the positive corners and \(-3/4\) at the negative corners. Its zero set is affine in the coordinates \((a,b,ab)\). In the original plane it is part of a hyperbola, since \cref{eq:xor-score} vanishes when \((a-1/2)(b-1/2)=-1/8\). Other representations, including hidden units in a neural network or a decision tree that splits on both features, can also represent XOR. In the balanced example, a greedy tree can see zero improvement from either first split considered alone. A training procedure must be able to reach the relevant interaction.
+
+\section{Logistic regression on separable data}
+\label{sec:logistic}
+
+Exercise 4.14 asks what happens to the unregularised logistic likelihood when we choose a vector whose decision boundary strictly separates the classes and make its norm arbitrarily large \cite[p.~222]{bishop}. At 37:02 in the recording, the equation \(\symbf{w}^{\mathsf T}\phi(\symbf{x})=0\) is discussed as a possible optimality condition. This equality defines the decision boundary at every positive scale of a separating vector, independently of likelihood optimisation. The likelihood depends on the nonzero training scores, each of which is the product of the signed distance from that boundary and the weight norm, as in \cref{eq:signed-distance}. The point \(Q\) in \cref{sec:distance} is the foot of the perpendicular to the boundary, and the predicted probability of class \(1\) is the logistic sigmoid \(\sigma(s)\) of the score \(s\).
+
+\subsection{Binary likelihood and the scaling proof}
+
+Let \(p_{\symbf{w}}(\symbf{x})\) denote the model probability that the label is one. For logistic regression, \(p_{\symbf{w}}(\symbf{x})=\sigma(s_{\symbf{w}}(\symbf{x}))\), where the logistic sigmoid is \(\sigma(s)=(1+e^{-s})^{-1}\). Its value at \(s=0\) is \(1/2\). For \(\tilde{y}_i=2t_i-1\), the probability assigned to the observed class of training case \(i\) is \(\sigma(\tilde{y}_i\symbf{w}^{\mathsf T}\symbf{z}_i)\). This follows from \(1-\sigma(s)=\sigma(-s)\) for a case labelled zero.
+
+Assuming the labels are conditionally independent given the features and parameters, the likelihood \(L\) and negative log-likelihood \(\ell\) are
+\be
+\begin{aligned}
+L(\symbf{w})
+  &=\prod_{i=1}^{n}\sigma(\tilde{y}_i\symbf{w}^{\mathsf T}\symbf{z}_i),\\
+\ell(\symbf{w})
+  &=-\log L(\symbf{w})
+   =\sum_{i=1}^{n}\log\!\left(1+e^{-\tilde{y}_i\symbf{w}^{\mathsf T}\symbf{z}_i}\right).
+\end{aligned}
+\label{eq:likelihood}
+\ee
+Every finite score gives a probability strictly between 0 and 1, so \(L(\symbf{w})<1\) for any finite \(\symbf{w}\) on a nonempty sample. The lower bound on the loss is zero.
+
+Take a strict separator \(\symbf{w}_*\) satisfying \cref{eq:separation} and let \(\mu_i=\tilde{y}_i\symbf{w}_*^{\mathsf T}\symbf{z}_i>0\) be its signed score for case \(i\). Choose \(c>0\) and set \(\symbf{w}=c\symbf{w}_*\). The scores are multiplied by \(c\) and have the same signs and zero set as before. Along this ray,
+\be
+L(c\symbf{w}_*)=\prod_{i=1}^n\frac{1}{1+e^{-c\mu_i}}
+\;\longrightarrow\;1
+\qquad(c\to\infty).
+\label{eq:likelihood-limit}
+\ee
+Each factor increases with \(c\) because \(\mu_i>0\). The product thus approaches the upper bound of 1, while \(\ell(c\symbf{w}_*)\to 0\). Since the finite-parameter likelihood lies strictly below 1, the supremum is 1 and the maximum likelihood estimator has no finite value. Albert and Anderson place this case in a broader analysis of complete separation, quasi-complete separation, and overlap \cite{albert}.
+
+Conversely, if \(L(\symbf{w}_k)\to 1\), every observed-label probability tends to 1, so \(\tilde{y}_i\symbf{w}_k^{\mathsf T}\symbf{z}_i\to+\infty\) for every \(i\). Because there are finitely many cases, all these scores are positive for all sufficiently large \(k\). Thus every maximising sequence eventually consists of strict separators. The inequality \(\lvert\symbf{w}_k^{\mathsf T}\symbf{z}_i\rvert\le\norm{\symbf{w}_k}\norm{\symbf{z}_i}\) also forces the parameter norm to diverge. This converse and \cref{eq:likelihood-limit} establish both directions of the limiting statement in Exercise 4.14. Bishop's wording about obtaining the maximum likelihood solution refers to this limit, since no finite maximiser exists.
+
+\subsection{Numerical illustrations}
+
+In \cref{fig:scaling}, there is one feature \(\phi(x)=x\), with \(t=0\) at \(x=-1\) and \(t=1\) at \(x=1\). Taking \(w=c>0\) gives margin \(c\) to each case. The fitted probability curve is \(p_c(x)=\sigma(cx)\), the likelihood is \(\sigma(c)^2\), and the loss is \(2\log(1+e^{-c})\). The boundary \(x=0\) is common to all the curves. The probability of each correct class is approximately \(0.881\) at \(c=2\) and \(0.993\) at \(c=5\).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{Bishop_4_14_Visual.png}
+\caption{The logistic curve becomes steeper as \(c\) increases. The two-point training loss approaches zero, and the probability threshold \(1/2\) is attained at \(x=0\) for every \(c>0\).}
+\label{fig:scaling}
+\end{figure}
+
+The customer example gives the corresponding two-dimensional calculation. For C, the signed distance is \(d=-1.5/\sqrt{10}\) both at \(\symbf{w}=(1,-3)^{\mathsf T}\) and at \(2\symbf{w}\), since both vectors define the same oriented line. The score changes from \(-1.5\) to \(-3\), so the probability of the recorded class \(t=0\) rises from \(\sigma(1.5)\simeq0.818\) to \(\sigma(3)\simeq0.953\). The other three training cases behave in the same way with their own positive margins. This connects the geometry in \cref{eq:signed-distance} to the product in \cref{eq:likelihood-limit}.
+
+\subsection{Curvature, existence, and the next exercises}
+
+Write \(p_i=\sigma(\symbf{w}^{\mathsf T}\symbf{z}_i)\) and let \(\symbf{p}=(p_1,\ldots,p_n)^{\mathsf T}\). For the loss in \cref{eq:likelihood}, differentiating with respect to the coefficients gives \(\nabla\ell=\Phi^{\mathsf T}(\symbf{p}-\symbf{t})\). Differentiating again gives the matrix in Bishop's Exercise 4.15,
+\be
+H=\Phi^{\mathsf T}\symbf{R}\Phi,\qquad
+\symbf{R}=\operatorname{diag}\bigl(p_i(1-p_i)\bigr)_{i=1}^n .
+\label{eq:hessian}
+\ee
+At finite weights every diagonal entry of \(\symbf{R}\) is positive. This uses Bishop's notation in his equation (4.97). To read the curvature geometrically, take a direction \(\symbf{h}\in\R^p\) and form the quadratic expression
+\be
+\symbf{h}^{\mathsf T}H\symbf{h}
+=\sum_{i=1}^n p_i(1-p_i)(\symbf{z}_i^{\mathsf T}\symbf{h})^2.
+\label{eq:hessian-quadratic}
+\ee
+The Hessian of the loss is positive semidefinite and is positive definite if \(\Phi\) has full column rank. In that case the loss is strictly convex. The unique minimum asked for in Exercise 4.15 also requires the infimum to be attained. Attainment fails under the strict separation of Exercise 4.14, even when \(\Phi\) has full column rank, as the two feature columns of the customer example show. The log-likelihood is concave because it is the negative of the loss.
+
+Under overlap, the usual identifiable logistic model has a finite maximum likelihood estimate. In the quasi-complete separation case, a direction can assign zero signed score to some cases and a positive one to others, with the boundary cases preventing strict separation. The likelihood can still improve along a diverging ray \cite{albert}. Adding \((\lambda/2)\norm{\symbf{w}}^2\) makes the objective strictly convex for every \(\lambda>0\). Penalising all coefficients as in this expression also guarantees coercivity. If some coefficients are left unpenalised, coercivity also requires control of the loss along those directions. The unique finite minimiser of the fully penalised objective is a function of \(\lambda\).
+
+Bishop's subsequent exercises develop the sequence further \cite[pp.~222--223]{bishop}. Exercise 4.16 introduces uncertainty about the observed labels. Exercises 4.17 and 4.18 concern derivatives of the softmax and the multiclass cross-entropy gradient. Exercise 4.19 asks for the likelihood derivatives in probit regression. Exercise 4.20 studies positive semidefiniteness of the multiclass logistic Hessian. Paula gives a complementary presentation of logistic regression and inference in Portuguese \cite[\S4.6]{paula}.
+
+\subsection{The direction selected by gradient descent}
+
+The scaling proof establishes what the likelihood permits. Optimisation dynamics determine the path taken in parameter space. For fixed features and strictly separable binary data, let \(\symbf{w}_{\mathrm{SVM}}\) minimise \(\tfrac12\norm{\symbf{w}}^2\) subject to \(\tilde{y}_i\symbf{w}^{\mathsf T}\symbf{z}_i\ge1\) for all \(i\). This is the Euclidean hard-margin support vector machine (SVM) problem for homogeneous linear predictors. The minimum norm under unit signed-score constraints corresponds to the maximum geometric margin. If an intercept is embedded as a constant feature of \(\symbf{z}\), its coefficient enters the squared norm. The standard formulation with a free bias minimises the norm of the slope coefficients alone.
+
+Under the hypotheses of their Theorem 3, Soudry et al.\ show that full-batch gradient descent on unregularised logistic loss for a homogeneous predictor, with a sufficiently small fixed positive step size, has iterates \(\symbf{w}_k\) satisfying
+\be
+\symbf{w}_k=\symbf{w}_{\mathrm{SVM}}\log k+\symbf{\rho}_k,
+\qquad
+\norm{\symbf{\rho}_k}=O(\log\log k),
+\label{eq:soudry}
+\ee
+where \(k\) denotes the iteration index \cite{soudry}. The result holds for any initialisation. The residual is \(O(\log\log k)\) in general and bounded for almost every dataset. The journal version covers the exceptional measure-zero cases outside the conference theorem. The parameter norm grows without bound, and \(\symbf{w}_k/\norm{\symbf{w}_k}\) converges to \(\symbf{w}_{\mathrm{SVM}}/\norm{\symbf{w}_{\mathrm{SVM}}}\). The statement uses the Euclidean geometry of the chosen parametrisation and this particular optimisation rule. Scaling feature coordinates or changing the optimiser can change the geometry of the direction selected.
+
+When the perceptron finds a strict separator, its corrections cease. At finite weights the logistic sigmoid still assigns each case a probability below 1 for its observed class. Gradient descent continues to increase the asymptotic margins in \cref{eq:soudry}, even after every training case has the correct predicted class. \Cref{tab:convergence} records the behaviour of the different quantities under these conditions.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Convergence statements for the two fitting procedures on separable data.}
+\label{tab:convergence}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.24\linewidth}YY@{}}
+\toprule
+\textbf{Quantity} & \textbf{Perceptron corrections} & \textbf{Logistic gradient descent under \cref{eq:soudry}} \\
+\midrule
+Training classifications & A strict separator is found after finitely many corrections under repeated presentation. & Eventual correct signs follow from growth of all signed scores. \\
+Parameter norm & The weights stop changing once all cases have the required sign. & The norm diverges to infinity. \\
+Direction and objective & The correction rule produces a feasible separator. & The normalised direction tends to the hard-margin solution. The likelihood approaches 1. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\FloatBarrier
+
+\section{Predictive modelling on structured data}
+\label{sec:tabular}
+
+In a sales application, the analysis may predict a binary event such as a purchase in the next month, a quantity such as the number of units sold, or a time series of future demand. Each formulation requires a target, a prediction horizon, and a record of the information available at the prediction origin. A feature recorded after that origin can make results on historical data look stronger than the same model would achieve in use. Out-of-sample forecasting tests should reconstruct the information set at each forecast origin \cite{tashman}.
+
+\subsection{Interactions and heterogeneous responses}
+
+Consider a campaign with two segments and two offer assignments. \Cref{tab:offer} gives illustrative purchase rates. The response differs by segment, so a single marginal comparison can hide a strong interaction. With equal representation of both segments in each offer group, the pooled purchase rate is \(14\%\) in both columns. The data still contain a reversal of \(12\) percentage points in each direction. In a fitted model, a segment-by-offer interaction lets the score represent that change in sign.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Hypothetical purchase rates illustrating an interaction patterned after exclusive-or (XOR). The last column is the difference between the two rates within each segment.}
+\label{tab:offer}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Segment} & \textbf{No offer} & \textbf{Offer} & \textbf{Difference} \\
+\midrule
+A & \(8\%\) & \(20\%\) & \(+12\) percentage points \\
+B & \(20\%\) & \(8\%\) & \(-12\) percentage points \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In practice it helps to examine cell counts, within-cell rates, and their sampling uncertainty before fitting a flexible model. A logistic regression with a pre-specified interaction provides an interpretable baseline. Boosted trees can represent many interactions using successive splits, with performance depending on the depth and search procedure. A feature screen based solely on marginal correlation can discard one or both variables before the interaction is considered. Confirmation on a later cohort helps distinguish a stable relationship from sampling variation, changes in targeting, or an association specific to one campaign. Even when a useful interaction exists, purchase outcomes can overlap because customers with the same observed features can respond differently.
+
+\subsection{Rare events, evaluation, and calibration}
+
+Suppose \(1\%\) of customers purchase in the forecast window. Assigning class 0 to everyone has \(99\%\) accuracy and zero recall among buyers. More informative quantities for a screening decision are precision, the fraction of flagged cases that are positive, and recall, the fraction of actual positives that are flagged. A precision--recall curve describes how these quantities change with the cutoff and exposes the importance of prevalence for rare events \cite{saito}. If a team can contact only 500 customers, precision and recall among the top 500 scores address the volume and yield of that specific workflow.
+
+A time-ordered test at the intended population prevalence supports a realistic assessment. Model choice, class weighting, resampling, and threshold selection belong on training and validation data. Changes in class weighting can change the fitted score and its probability calibration. A separate check of the fitted probabilities is appropriate when their numerical values enter a decision. Let \(Y\) denote the binary purchase outcome and \(P\) the random score interpreted as a probability. Calibration means \(\E[Y\mid P]=P\) under the evaluation distribution. For example, cases scored near \(0.10\) should have a purchase rate near \(10\%\) across a sufficiently large bin. Calibration displays and proper scoring rules such as log loss and the Brier score quantify different aspects of probabilistic performance \cite{gneiting}.
+
+\subsection{From prediction to an intervention}
+
+A purchase probability describes the outcome under a specified data-generating regime. To decide whom to target, the relevant quantity can be the effect of making an offer. Let \(Y(1)\) and \(Y(0)\) be the potential purchase outcomes with and without the offer. For a customer profile \(\symbf{x}\), write the conditional average effect as \(\tau(\symbf{x})=\E[Y(1)-Y(0)\mid\symbf{X}=\symbf{x}]\). A team that previously sent offers to likely buyers may observe a high response rate among recipients even when the offer seldom changes their decision. Random assignment within segments can identify mean differences for those segments under the experiment's conditions \cite{athey}.
+
+For a simple commercial decision with the same contribution \(r(\symbf{x})\) per purchase in both arms and an offer cost \(c_{\mathrm{off}}(\symbf{x})\) incurred per assignment, the expected incremental contribution is
+\be
+G(\symbf{x})=r(\symbf{x})\tau(\symbf{x})-c_{\mathrm{off}}(\symbf{x}).
+\label{eq:incremental-profit}
+\ee
+Under this accounting, contacting a high-propensity customer can be unattractive when the estimated lift is small. Different margins in the two arms, capacity constraints, or costs that depend on redemption require the corresponding changes to the expected-value calculation. For credit, the historical selection issue in \cref{sec:history} likewise makes the data collection process part of any claim about how a model generalises to applicants under a new policy.
+
+\section{Prediction in the generative AI era}
+\label{sec:generative}
+
+This section compares general-purpose transformer language models, task-trained neural networks, and conventional statistical and machine-learning models on the data and endpoints relevant to each job. The systems differ in architecture, training objective, data, and deployment. Transformers use attention to combine token representations in a content-dependent way \cite{vaswani}. Generative pre-trained transformer (GPT) language models use a causal sequence objective. For tokens \(a_1,\ldots,a_L\), the model assigns a probability to each \(a_j\) given preceding tokens \(a_{<j}\), so the sequence probability is \(\prod_{j=1}^{L}p(a_j\mid a_{<j})\). Brown et al.\ demonstrated in-context learning by prompting a model to perform tasks without fine-tuning its parameters \cite{brown-gpt}. Devlin et al.\ demonstrated fine-tuning pretrained transformers on downstream prediction tasks \cite{bert}.
+
+\subsection{Structured inputs and routine language tasks}
+
+A pretrained language model can classify into categories whose definitions change, by reading definitions and examples at inference time. Formatting unstructured records, drafting responses, and summarising notes are naturally expressed as language tasks. When a prediction uses structured features and a stable outcome definition, a logistic model or a tree ensemble has an explicit input schema and a score that can be monitored, calibrated, and evaluated directly. Training cost, inference latency, throughput, maintenance, and the work required to detect or correct errors matter alongside the headline test score.
+
+Evidence for structured data supports comparing families under a common protocol. Grinsztajn, Oyallon, and Varoquaux found strong tree-based performance on the medium-sized tabular datasets they studied \cite{grinsztajn}. Hollmann et al.\ reported strong small-data results for the tabular Prior-data Fitted Network (TabPFN) \cite{hollmann}. TabArena compares tuned trees, neural models, tabular foundation models, and ensembles while reporting training and inference costs \cite{tabarena}. In each case the results depend on the sample sizes, metrics, tuning budgets, and dataset coverage. In customer support, Brynjolfsson, Li, and Raymond studied a staggered introduction of generative assistance to 5,172 agents. Issues resolved per hour increased by \(15\%\) on average, with effects varying across workers \cite{brynjolfsson}. This endpoint quantifies productivity in that deployment.
+
+\subsection{Medical images and diagnostic workflow}
+\label{sec:medical}
+
+Image interpretation and text-based diagnostic reasoning require task-specific evaluations. In one study of 826 chest radiographs, two radiologists assessed reports from M4CXR, a specialised multimodal system built around a large language model, and the general-purpose ChatGPT-4o. Reader-rated acceptability was about \(60\)--\(62\%\) for M4CXR and \(42\)--\(45\%\) for ChatGPT-4o \cite{m4cxr}. The comparison evaluates task-specific performance for two systems in the same broad model family. The result pertains to the systems and validation protocol used in that study.
+
+The Swedish Mammography Screening with Artificial Intelligence (MASAI) randomised trial evaluated a dedicated mammography system embedded in a screening workflow. Its 2025 screening performance analysis reported cancer detection rates of \(6.4\) and \(5.0\) per 1,000 screened participants in the AI-supported and control groups, respectively, with similar false-positive rates \cite{masai}. The trial randomised 105,934 women. The 2026 analysis of the primary endpoint included 105,915 women after 19 exclusions. The interval cancer rate was \(1.55\) per 1,000 participants with AI-supported screening and \(1.76\) per 1,000 with standard double reading. The proportion ratio was \(0.88\) (95\% confidence interval \(0.65\)--\(1.18\)). The upper confidence limit lay below the prespecified non-inferiority threshold of \(1.20\) \cite{masai-primary}. The modality, endpoint, and evaluation design differ across the mammography and chest-radiography examples.
+
+In a randomised study of diagnostic vignettes, Goh et al.\ found that giving physicians access to a large language model yielded no statistically significant improvement in their measured diagnostic reasoning compared with conventional resources under the study conditions \cite{goh}.
+% TODO verify: the model-alone score relative to both physician groups.
+In an exploratory analysis, the model alone scored higher on the diagnostic reasoning rubric than either physician group. This separates the question of model performance on a task from the measured performance of a workflow that incorporates the model. A clinical system can use an image model for a specified finding and a language model to assemble history or summarise the available evidence. Evaluating the combination requires measuring the resulting decisions in the proposed setting.
+
+\subsection{Funding cycles and the limits of a benchmark}
+
+Past contractions in AI research reflected the interaction of expectations, technical limits, and funding decisions. Agar's study of the Lighthill report connects the controversy in the United Kingdom with the conditions and aims of its research institutions \cite{agar}. A mathematical result about a specified architecture and a policy decision affecting a field are claims with different kinds of evidence.
+
+The Venture Monitor from PitchBook and the National Venture Capital Association (NVCA) reported United States venture deal value of \(515.8\) billion United States dollars (USD) across all sectors through the third quarter of 2026. Artificial intelligence accounted for \(82.7\%\) of that value. Third-quarter deal value was USD \(98.4\) billion, roughly \(40\%\) below the second quarter \cite{venture-monitor}.
+
+Evidence for a sustained contraction across the field would require observing research activity, deployment, and investment over a longer period. At the level of individual applications, a measurable issue is the cost per correct or usable outcome. A system can improve on a benchmark while its integration, review burden, or failure modes still limit its practical value. The narrow test conditions and the full workflow therefore deserve their own evaluations.
+
+\section{Conclusion}
+
+The distinction between separability and estimation has a practical consequence for how model outputs should be interpreted. A score has a geometric meaning once the feature map and normal vector are specified. Its probability interpretation depends on the model and on how the score is fitted and evaluated. Its value for a decision depends on the consequences of acting on it. Exercise 4.14 is a tractable example in which those quantities can be computed separately before asking similar questions of a forecasting system, a tree ensemble, or a generative model.
+
+\begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{1.5pt plus .3pt}
+\interlinepenalty=10000
+\markboth{References}{References}
+
+\bibitem{video}
+O. L. Santos-Pereira, \emph{AI Talks \textbar{} Perceptrons}. YouTube video, Osvaldo L. Santos-Pereira \textbar{} Research, 6 December 2026.
+\url{https://www.youtube.com/watch?v=hxrooUrWyNA}
+
+\bibitem{note-perceptrons}
+O. L. Santos-Pereira, Perceptrons, Substack note (2026).
+\url{https://substack.com/@olsp1982/note/c-296384324}
+
+\bibitem{note-bishop}
+O. L. Santos-Pereira, Substack note on Bishop's exercises, the perceptron and logistic regression (2026).
+\url{https://substack.com/@olsp1982/note/c-303832473}
+
+\bibitem{bishop}
+C. M. Bishop, \emph{Pattern Recognition and Machine Learning}. Springer, 2006.
+\url{https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf}
+
+\bibitem{halley}
+E. Halley, An estimate of the degrees of the mortality of mankind, \emph{Philosophical Transactions of the Royal Society} \textbf{17}, 596--610 (1693).
+\url{https://doi.org/10.1098/rstl.1693.0007}
+
+\bibitem{legendre}
+A.-M. Legendre, \emph{Nouvelles méthodes pour la détermination des orbites des comètes}. F. Didot, Paris, 1805.
+\url{https://catalogue.bnf.fr/ark:/12148/cb30775990h}
+
+\bibitem{fisher}
+R. A. Fisher, The use of multiple measurements in taxonomic problems, \emph{Annals of Eugenics} \textbf{7}(2), 179--188 (1936).
+\url{https://doi.org/10.1111/j.1469-1809.1936.tb02137.x}
+
+\bibitem{durand}
+D. Durand, \emph{Risk Elements in Consumer Instalment Financing}. National Bureau of Economic Research, New York, 1941.
+\url{https://www.nber.org/books-and-chapters/risk-elements-consumer-instalment-financing}
+
+\bibitem{charney}
+J. G. Charney, R. Fj{\o}rtoft, and J. von Neumann, Numerical integration of the barotropic vorticity equation, \emph{Tellus} \textbf{2}(4), 237--254 (1950).
+\url{https://doi.org/10.3402/tellusa.v2i4.8607}
+
+\bibitem{glahn}
+H. R. Glahn and D. A. Lowry, The use of model output statistics (MOS) in objective weather forecasting, \emph{Journal of Applied Meteorology} \textbf{11}(8), 1203--1211 (1972).
+\url{https://journals.ametsoc.org/view/journals/apme/11/8/1520-0450_1972_011_1203_tuomos_2_0_co_2.xml}
+
+\bibitem{ledley}
+R. S. Ledley and L. B. Lusted, Reasoning foundations of medical diagnosis, \emph{Science} \textbf{130}(3366), 9--21 (1959).
+\url{https://doi.org/10.1126/science.130.3366.9}
+
+\bibitem{dombal}
+F. T. de Dombal, D. J. Leaper, J. R. Staniland, A. P. McCann, and J. C. Horrocks, Computer-aided diagnosis of acute abdominal pain, \emph{British Medical Journal} \textbf{2}(5804), 9--13 (1972).
+\url{https://doi.org/10.1136/bmj.2.5804.9}
+
+\bibitem{brown-translation}
+P. F. Brown et al., A statistical approach to machine translation, \emph{Computational Linguistics} \textbf{16}(2), 79--85 (1990).
+\url{https://aclanthology.org/J90-2002/}
+
+\bibitem{mcculloch}
+W. S. McCulloch and W. Pitts, A logical calculus of the ideas immanent in nervous activity, \emph{Bulletin of Mathematical Biophysics} \textbf{5}(4), 115--133 (1943).
+\url{https://doi.org/10.1007/BF02478259}
+
+\bibitem{rosenblatt}
+F. Rosenblatt, The perceptron: A probabilistic model for information storage and organization in the brain, \emph{Psychological Review} \textbf{65}(6), 386--408 (1958).
+\url{https://doi.org/10.1037/h0042519}
+
+\bibitem{novikoff}
+A. B. J. Novikoff, On convergence proofs for perceptrons, in \emph{Proceedings of the Symposium on the Mathematical Theory of Automata}, Microwave Research Institute Symposia Series, vol. XII, pp. 615--622. Polytechnic Press, 1963 (symposium held in 1962).
+\url{https://cs.uwaterloo.ca/~y328yu/classics/novikoff.pdf}
+
+\bibitem{aizerman}
+M. A. Aizerman, \`E. M. Braverman, and L. I. Rozono\`er, Theoretical foundations of the potential function method in pattern recognition learning, \emph{Avtomatika i Telemekhanika} \textbf{25}(6), 917--936 (1964).
+\url{https://www.mathnet.ru/eng/at11677}
+
+\bibitem{efron}
+B. Efron, \emph{The Perceptron Correction Procedure in Nonseparable Situations}. Rome Air Development Center, Technical Documentary Report RADC-TDR-63-533, 1964. Bibliographic record in the author's interview.
+\url{https://utstat.toronto.edu/reid/sta2212s/2021/Efron-ISR-interview.pdf#page=26}
+
+\bibitem{block}
+H. D. Block and S. A. Levin, On the boundedness of an iterative procedure for solving a system of linear inequalities, \emph{Proceedings of the American Mathematical Society} \textbf{26}(2), 229--235 (1970).
+\url{https://doi.org/10.1090/S0002-9939-1970-0265383-5}
+
+\bibitem{minsky}
+M. L. Minsky and S. A. Papert, \emph{Perceptrons: An Introduction to Computational Geometry}. MIT Press, 1969.
+\url{https://mitpress.mit.edu/9780262130431/perceptrons/}
+
+\bibitem{krauth}
+W. Krauth and M. M\'ezard, Learning algorithms with optimal stability in neural networks, \emph{Journal of Physics A: Mathematical and General} \textbf{20}(11), L745--L752 (1987).
+\url{https://doi.org/10.1088/0305-4470/20/11/013}
+
+\bibitem{cortes}
+C. Cortes and V. Vapnik, Support-vector networks, \emph{Machine Learning} \textbf{20}, 273--297 (1995).
+\url{https://doi.org/10.1007/BF00994018}
+
+\bibitem{albert}
+A. Albert and J. A. Anderson, On the existence of maximum likelihood estimates in logistic regression models, \emph{Biometrika} \textbf{71}(1), 1--10 (1984).
+\url{https://doi.org/10.1093/biomet/71.1.1}
+
+\bibitem{paula}
+G. A. Paula, \emph{Modelos de Regressão e Aplicações}. Instituto de Matemática e Estatística, Universidade de São Paulo, 2026.
+\url{https://users.ime.usp.br/~giapaula/texto_2026.pdf}
+
+\bibitem{soudry}
+D. Soudry, E. Hoffer, M. S. Nacson, S. Gunasekar, and N. Srebro, The implicit bias of gradient descent on separable data, \emph{Journal of Machine Learning Research} \textbf{19}(70), 1--57 (2018).
+\url{https://www.jmlr.org/papers/v19/18-188.html}
+
+\bibitem{tashman}
+L. J. Tashman, Out-of-sample tests of forecasting accuracy: An analysis and review, \emph{International Journal of Forecasting} \textbf{16}(4), 437--450 (2000).
+\url{https://doi.org/10.1016/S0169-2070(00)00065-0}
+
+\bibitem{saito}
+T. Saito and M. Rehmsmeier, The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets, \emph{PLOS ONE} \textbf{10}(3), e0118432 (2015).
+\url{https://doi.org/10.1371/journal.pone.0118432}
+
+\bibitem{gneiting}
+T. Gneiting and A. E. Raftery, Strictly proper scoring rules, prediction, and estimation, \emph{Journal of the American Statistical Association} \textbf{102}(477), 359--378 (2007).
+\url{https://doi.org/10.1198/016214506000001437}
+
+\bibitem{athey}
+S. Athey and G. W. Imbens, Recursive partitioning for heterogeneous causal effects, \emph{Proceedings of the National Academy of Sciences} \textbf{113}(27), 7353--7360 (2016).
+\url{https://doi.org/10.1073/pnas.1510489113}
+
+\bibitem{vaswani}
+A. Vaswani et al., Attention is all you need, \emph{Advances in Neural Information Processing Systems} \textbf{30}, 5998--6008 (2017).
+\url{https://proceedings.neurips.cc/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html}
+
+\bibitem{brown-gpt}
+T. B. Brown et al., Language models are few-shot learners, \emph{Advances in Neural Information Processing Systems} \textbf{33}, 1877--1901 (2020).
+\url{https://proceedings.neurips.cc/paper/2020/hash/1457c0d6bfcb4967418bfb8ac142f64a-Abstract.html}
+
+\bibitem{bert}
+J. Devlin, M.-W. Chang, K. Lee, and K. Toutanova, BERT: Pre-training of deep bidirectional transformers for language understanding, in \emph{Proceedings of the 2019 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies}, vol. 1, pp. 4171--4186. Association for Computational Linguistics, Minneapolis, 2019.
+\url{https://doi.org/10.18653/v1/N19-1423}
+
+\bibitem{grinsztajn}
+L. Grinsztajn, E. Oyallon, and G. Varoquaux, Why do tree-based models still outperform deep learning on typical tabular data?, \emph{Advances in Neural Information Processing Systems} \textbf{35}, 507--520 (2022).
+\url{https://papers.nips.cc/paper_files/paper/2022/hash/0378c7692da36807bdec87ab043cdadc-Abstract.html}
+
+\bibitem{hollmann}
+N. Hollmann et al., Accurate predictions on small data with a tabular foundation model, \emph{Nature} \textbf{637}, 319--326 (2025).
+\url{https://doi.org/10.1038/s41586-024-08328-6}
+
+\bibitem{tabarena}
+N. Erickson, L. Purucker, A. Tschalzev, D. Holzm\"uller, P. M. Desai, D. Salinas, and F. Hutter, TabArena: A living benchmark for machine learning on tabular data, \emph{Advances in Neural Information Processing Systems} \textbf{38}, Datasets and Benchmarks Track (2025).
+\url{https://doi.org/10.52202/085713-0519}
+
+\bibitem{brynjolfsson}
+E. Brynjolfsson, D. Li, and L. R. Raymond, Generative AI at work, \emph{Quarterly Journal of Economics} \textbf{140}(2), 889--942 (2025).
+\url{https://doi.org/10.1093/qje/qjae044}
+
+\bibitem{m4cxr}
+R. W. Lee, K. H. Lee, J. S. Yun, M. S. Kim, and H. S. Choi, Comparative analysis of M4CXR, an LLM-based chest X-ray report generation model, and ChatGPT in radiological interpretation, \emph{Journal of Clinical Medicine} \textbf{13}(23), 7057 (2024).
+\url{https://doi.org/10.3390/jcm13237057}
+
+\bibitem{masai}
+V. Hernstr\"om et al., Screening performance and characteristics of breast cancer detected in the Mammography Screening with Artificial Intelligence trial (MASAI), \emph{Lancet Digital Health} \textbf{7}(3), e175--e183 (2025).
+\url{https://doi.org/10.1016/S2589-7500(24)00267-X}
+
+\bibitem{masai-primary}
+J. Gommers et al., Interval cancer, sensitivity, and specificity comparing AI-supported mammography screening with standard double reading without AI in the MASAI study, \emph{The Lancet} \textbf{407}(10527), 505--514 (2026).
+\url{https://doi.org/10.1016/S0140-6736(25)02464-X}
+
+\bibitem{goh}
+E. Goh et al., Large language model influence on diagnostic reasoning: A randomized clinical trial, \emph{JAMA Network Open} \textbf{7}(10), e2440969 (2024).
+\url{https://doi.org/10.1001/jamanetworkopen.2024.40969}
+
+\bibitem{agar}
+J. Agar, What is science for? The Lighthill report on artificial intelligence reinterpreted, \emph{British Journal for the History of Science} \textbf{53}(3), 289--310 (2020).
+\url{https://doi.org/10.1017/S0007087420000230}
+
+\bibitem{venture-monitor}
+PitchBook and National Venture Capital Association, \emph{Q3 2026 PitchBook-NVCA Venture Monitor}. 8 October 2026.
+\url{https://pitchbook.com/news/reports/q3-2026-pitchbook-nvca-venture-monitor}
+
+\end{thebibliography}
+\end{document}
