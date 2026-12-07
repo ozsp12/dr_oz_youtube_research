@@ -1,4 +1,4 @@
-# Dr. Osvaldo L. Santos-Pereira | Educational Materials
+# Dr. Osvaldo L. Santos-Pereira | Research Materials
 
 This repository collects English-language lecture notes and educational materials in mathematics, physics, statistics, computer science, artificial intelligence, and science communication. The materials include mathematical derivations, worked examples, exercises, and bibliographic references for further study.
 
