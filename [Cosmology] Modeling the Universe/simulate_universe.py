@@ -473,10 +473,12 @@ import argparse
 import csv
 import hashlib
 import json
+import os
 import platform
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import quote
 
 import matplotlib
 matplotlib.use("Agg")
@@ -484,7 +486,7 @@ import matplotlib.pyplot as plt
 import scipy
 
 
-PROJECT_VERSION = "1.0.0"
+PROJECT_VERSION = "1.0.1"
 SELECTED_REDSHIFTS = (0.0, 0.1, 0.5, 1.0, 2.0, 3.0, 5.0, 10.0, 100.0, 1100.0)
 COLORS = ("#154766", "#40879D", "#B75E3A", "#367D65", "#8064A2", "#828A93", "#B79343", "#353F4A")
 FIGURE_NAMES = (
@@ -541,8 +543,7 @@ def configure_figures():
         "grid.color": "#DDE4E9", "grid.alpha": 0.8, "grid.linewidth": 0.65,
         "figure.facecolor": "white", "axes.facecolor": "white",
         "savefig.facecolor": "white", "legend.frameon": False,
-        "legend.fontsize": 10.5, "pdf.fonttype": 42, "ps.fonttype": 42,
-        "svg.fonttype": "none", "svg.hashsalt": "modeling-universe-v1",
+        "legend.fontsize": 10.5,
     })
 
 
@@ -562,15 +563,10 @@ def new_figure(title, subtitle, panels=1):
 
 
 def save_figure(fig, output, name):
-    """Keep PNGs exactly 1920×1080; PDF/SVG contain scalable graphics."""
+    """Export each figure as a PNG at exactly 1920×1080 pixels."""
     folder = output / "figures"
     folder.mkdir(parents=True, exist_ok=True)
     fig.savefig(folder / f"{name}.png", dpi=120)
-    fig.savefig(folder / f"{name}.pdf", metadata={
-        "Title": name.replace("_", " "), "Author": "Osvaldo L. Santos-Pereira",
-        "CreationDate": None, "ModDate": None,
-    })
-    fig.savefig(folder / f"{name}.svg", metadata={"Date": None})
     plt.close(fig)
 
 
@@ -768,6 +764,9 @@ def markdown_table(headers, rows):
 
 
 def build_results_markdown(models, selections, summaries, validation, tables, args):
+    readme_link = quote(Path(os.path.relpath(
+        Path(__file__).resolve().with_name("README.md"), args.output.expanduser().resolve()
+    )).as_posix(), safe="/")
     b = selections[models[0].key]
     number = lambda value, digits=6: format(float(value), f".{digits}g") if np.isfinite(value) else "—"
     chosen = [[number(b[key][i]) for key in ("z", "H_km_s_Mpc", "age_Gyr", "lookback_Gyr", "D_C_Mpc", "D_A_Mpc", "D_L_Mpc")]
@@ -800,10 +799,10 @@ def build_results_markdown(models, selections, summaries, validation, tables, ar
     for name in FIGURE_NAMES:
         title = name.replace("_", " ").capitalize()
         result.extend([f"### {title}", "", f"![{title}](figures/{name}.png)", "",
-                       f"[PNG](figures/{name}.png) · [PDF](figures/{name}.pdf) · [SVG](figures/{name}.svg)", ""])
+                       f"[PNG](figures/{name}.png)", ""])
     result.extend(["## Scope", "",
                    "Radiation is an effective massless component. The calculation describes homogeneous FLRW expansion; it does not model perturbations, recombination, massive-neutrino transitions or observational likelihoods. Future CPL evolution is a finite phenomenological extrapolation. Milne is an empty-universe benchmark whose a=0 boundary is a coordinate boundary.", "",
-                   "Equations and scientific references are documented in the [project README](../README.md).", ""])
+                   f"Equations and scientific references are documented in the [project README]({readme_link}).", ""])
     return "\n".join(result)
 
 
@@ -813,7 +812,7 @@ def file_sha256(path):
 
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(description="Run a reproducible FLRW simulation suite and generate CSV tables and figures.")
-    parser.add_argument("--output", type=Path, default=Path(__file__).resolve().parent / "results", help="Output directory; default: results beside this script.")
+    parser.add_argument("--output", type=Path, default=Path(__file__).resolve().parent, help="Output directory; default: the project root containing this script.")
     parser.add_argument("--samples", type=int, default=600, help="Base grid size; selected redshifts and a=1 are added exactly.")
     parser.add_argument("--z-max", type=float, default=1100.0, help="Largest nonnegative observed redshift (default: 1100).")
     parser.add_argument("--a-min", type=float, default=1e-6, help="Smallest scale factor in the history grid (default: 1e-6).")
@@ -885,7 +884,7 @@ def main(argv=None):
     for name, rows in tables.items():
         write_csv(output / "tables" / name, rows)
     write_csv(output / "data_dictionary.csv", make_data_dictionary(tables))
-    print("Rendering six figures in PNG, PDF and SVG...", flush=True)
+    print("Rendering six PNG figures...", flush=True)
     build_figures(models, observations, histories, selections, output)
     (output / "RESULTS.md").write_text(build_results_markdown(models, selections, summaries, validation, tables, args), encoding="utf-8")
     metadata = {
@@ -906,7 +905,7 @@ def main(argv=None):
         "script": {"filename": Path(__file__).name, "sha256": file_sha256(Path(__file__))},
         "csv_format": {"encoding": "UTF-8", "delimiter": ",", "decimal_mark": ".", "float_significant_digits": 16, "missing_value": "empty cell"},
         "validation": {"passed": len(validation), "failed": 0, "details": "tables/validation.csv"},
-        "figure_dimensions": {"PNG_pixels": [1920, 1080], "vector_formats": ["PDF", "SVG"]},
+        "figure_dimensions": {"PNG_pixels": [1920, 1080], "formats": ["PNG"]},
         "assumptions": ["Homogeneous FLRW expansion in general relativity.", "Illustrative fixed parameters; no observational likelihood or parameter inference.",
                         "Radiation is an effective massless component; no massive-neutrino transition.", "CPL future extrapolation is limited to the chosen finite scale-factor interval.",
                         "Independent adaptive quadrature: increasing output samples changes plot sampling, not quadrature tolerance."],
@@ -915,7 +914,7 @@ def main(argv=None):
     # The manifest covers only files generated by this run; unrelated output files are untouched.
     generated_paths = [output / "tables" / name for name in tables]
     generated_paths += [output / "data_dictionary.csv", output / "RESULTS.md"]
-    generated_paths += [output / "figures" / f"{name}.{ext}" for name in FIGURE_NAMES for ext in ("png", "pdf", "svg")]
+    generated_paths += [output / "figures" / f"{name}.png" for name in FIGURE_NAMES]
     metadata["file_sha256"] = {str(path.relative_to(output)): file_sha256(path) for path in sorted(generated_paths)}
     (output / "metadata.json").write_text(json.dumps(metadata, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     print(f"Complete: {output}")

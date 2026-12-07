@@ -4,7 +4,7 @@
 
 Physics Institute, Universidade Federal do Rio de Janeiro (UFRJ)
 
-A reproducible Python project for the background expansion of homogeneous and isotropic Friedmann–Lemaître–Robertson–Walker (FLRW) cosmologies. A single script calculates cosmic ages, expansion rates, cosmological distances, density parameters, and acceleration histories; validates the numerical calculations; and generates CSV tables, PNG images, and vector figures.
+A reproducible Python project for the background expansion of homogeneous and isotropic Friedmann–Lemaître–Robertson–Walker (FLRW) cosmologies. A single script calculates cosmic ages, expansion rates, cosmological distances, density parameters, and acceleration histories; validates the numerical calculations; and generates CSV tables and PNG figures.
 
 The initial release provides **illustrative deterministic simulations**. Its parameter choices are inputs, not estimates obtained from observations. The project is intended to support subsequent research development and educational material for [Oz's research channel](https://www.youtube.com/@olsp1982).
 
@@ -17,7 +17,7 @@ python -m pip install -r requirements.txt
 python simulate_universe.py
 ```
 
-The script runs without a graphical display. The default output directory is `results/` beside the script, regardless of the directory from which Python is invoked. Numerical tables and figures are generated in the same run. The committed outputs can be examined immediately in the [results report](results/RESULTS.md).
+The script runs without a graphical display. The default output directory is the project root containing the script, regardless of the directory from which Python is invoked. The `figures/` and `tables/` folders are created directly in this project root. Numerical tables and figures are generated in the same run. The committed outputs can be examined immediately in the [results report](RESULTS.md).
 
 To change the cosmological inputs and sampling:
 
@@ -42,7 +42,7 @@ python simulate_universe.py --check-only
 | `--z-max` | `1100` | Largest redshift in the observable tables |
 | `--a-min` | `1e-6` | Smallest scale factor in the expansion-history tables |
 | `--a-max` | `2` | Largest scale factor in the expansion-history tables |
-| `--output` | `results/` beside the script | Destination for regenerated results |
+| `--output` | Project root containing the script | Destination for regenerated results |
 | `--check-only` | Off | Run the numerical validation suite |
 
 The script requires at least 50 base samples, $0<z_{\max}\leq10^6$, $10^{-10}\leq a_{\min}<0.1$, and $1\leq a_{\max}\leq3$. Matter must be positive, radiation nonnegative, and their sum less than 0.95 so that every comparison scenario has positive dark energy. Parameter choices without a connected expanding branch, or closed-model distances reaching the first antipode, are rejected. These broad numerical bounds do not extend the physical approximations listed below.
@@ -143,14 +143,14 @@ The requested relative and absolute integration tolerances are $2\times10^{-10}$
 
 | Output | Contents |
 |---|---|
-| [Observables](results/tables/observables.csv) | Full redshift grid for every model: $a$, $H$, $E$, age, lookback time, four distances, distance modulus, $q$, and density parameters |
-| [Expansion history](results/tables/expansion_history.csv) | Evolution sampled in scale factor, including the illustrative future interval $1<a\leq2$ |
-| [Model summary](results/tables/model_summary.csv) | Input parameters, present age, present deceleration, and transition redshifts when defined |
-| [Selected redshifts](results/tables/selected_redshifts.csv) | Direct evaluations at $z=0,0.1,0.5,1,2,3,5,10,100,1100$, retaining values within `--z-max` and adding the requested upper endpoint |
-| [Validation results](results/tables/validation.csv) | Numerical check, model, measured error, tolerance, pass status, and explanation |
-| [Data dictionary](results/data_dictionary.csv) | Column definitions and units |
-| [Run metadata](results/metadata.json) | Runtime settings, physical constants, numerical tolerances, dependency versions, script hash, and output checksums |
-| [Readable results](results/RESULTS.md) | Generated comparison tables and figure links |
+| [Observables](tables/observables.csv) | Full redshift grid for every model: $a$, $H$, $E$, age, lookback time, four distances, distance modulus, $q$, and density parameters |
+| [Expansion history](tables/expansion_history.csv) | Evolution sampled in scale factor, including the illustrative future interval $1<a\leq2$ |
+| [Model summary](tables/model_summary.csv) | Input parameters, present age, present deceleration, and transition redshifts when defined |
+| [Selected redshifts](tables/selected_redshifts.csv) | Direct evaluations at $z=0,0.1,0.5,1,2,3,5,10,100,1100$, retaining values within `--z-max` and adding the requested upper endpoint |
+| [Validation results](tables/validation.csv) | Numerical check, model, measured error, tolerance, pass status, and explanation |
+| [Data dictionary](data_dictionary.csv) | Column definitions and units |
+| [Run metadata](metadata.json) | Runtime settings, physical constants, numerical tolerances, dependency versions, script hash, and output checksums |
+| [Readable results](RESULTS.md) | Generated comparison tables and figure links |
 
 CSV files use comma separators, decimal points, and explicit column names. Empty numeric fields indicate quantities that are undefined or unavailable for the given model and domain. They should not be interpreted as zero. The selected-redshift table is evaluated at those redshifts directly; its entries do not rely on rounding the closest grid sample.
 
@@ -158,16 +158,16 @@ Transition redshifts are conditional on the stated model and search domain. Matt
 
 ## Figure assets
 
-Figures are generated in PNG for direct use in presentations and videos, and in PDF and SVG for scalable graphics. Axes and tables include their units. The PNG assets use a 16:9 layout at 1920 × 1080 pixels.
+Figures are generated as PNG files for direct use in presentations and videos. Axes and tables include their units. Every figure uses a 16:9 layout at 1920 × 1080 pixels and is saved in `figures/` directly under the project root.
 
 | Figure | Purpose |
 |---|---|
-| [Expansion history](results/figures/expansion_history.png) | Compare the scale factor as a function of cosmic age |
-| [Hubble history](results/figures/hubble_history.png) | Compare the expansion rate and departures from the reference model |
-| [Density evolution](results/figures/density_evolution.png) | Track the reference model's radiation, matter, and dark-energy contributions |
-| [Cosmological distances](results/figures/cosmological_distances.png) | Compare distance definitions and model dependence |
-| [Deceleration parameter](results/figures/deceleration_parameter.png) | Identify decelerated and accelerated epochs |
-| [Selected-redshift table](results/figures/selected_redshifts.png) | Provide a compact numerical reference suitable for display |
+| [Expansion history](figures/expansion_history.png) | Compare the scale factor as a function of cosmic age |
+| [Hubble history](figures/hubble_history.png) | Compare the expansion rate and departures from the reference model |
+| [Density evolution](figures/density_evolution.png) | Track the reference model's radiation, matter, and dark-energy contributions |
+| [Cosmological distances](figures/cosmological_distances.png) | Compare distance definitions and model dependence |
+| [Deceleration parameter](figures/deceleration_parameter.png) | Identify decelerated and accelerated epochs |
+| [Selected-redshift table](figures/selected_redshifts.png) | Provide a compact numerical reference suitable for display |
 
 ## Numerical validation and scope
 

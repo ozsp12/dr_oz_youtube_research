@@ -1,4 +1,4 @@
-# Python >= 3.10. Exact versions for each generated run are in results/metadata.json.
+# Python >= 3.10. Exact versions for each generated run are in metadata.json.
 numpy>=1.26,<3
 scipy>=1.11,<2
 matplotlib>=3.8,<4

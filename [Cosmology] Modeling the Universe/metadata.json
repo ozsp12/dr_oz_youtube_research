@@ -1,7 +1,7 @@
 {
   "project": "Modeling the Universe",
-  "version": "1.0.0",
-  "generated_at_utc": "2026-12-06T21:28:15.117512+00:00",
+  "version": "1.0.1",
+  "generated_at_utc": "2026-12-07T00:19:33.416753+00:00",
   "python": "3.12.16",
   "platform": "Linux",
   "packages": {
@@ -62,7 +62,7 @@
   ],
   "script": {
     "filename": "simulate_universe.py",
-    "sha256": "34a9a1db9ad90dae71e693afcb31a44bc59d00f7d041d5dc008346271f4a3ec1"
+    "sha256": "805f4c0c92857d8edbf2c76d3fc7c761b76ca96f523dc0f0589e9d7641ebfe5e"
   },
   "csv_format": {
     "encoding": "UTF-8",
@@ -81,9 +81,8 @@
       1920,
       1080
     ],
-    "vector_formats": [
-      "PDF",
-      "SVG"
+    "formats": [
+      "PNG"
     ]
   },
   "assumptions": [
@@ -94,26 +93,14 @@
     "Independent adaptive quadrature: increasing output samples changes plot sampling, not quadrature tolerance."
   ],
   "file_sha256": {
-    "RESULTS.md": "2785da668c50342beffab7010f7ae4582f3d453a5745d3be9d1619894950ce80",
+    "RESULTS.md": "b948d0be6659d15ae4933153e8cd8ae9661afc6fbf7a551cad7fa6a5cd099ee0",
     "data_dictionary.csv": "6fb33fc573036eb7fed40f93765779dd900cc79a2edb8e9d3a83cce0c5242cd6",
-    "figures/cosmological_distances.pdf": "be24c60cccc39d61e3c0f4488900921c87edee0d05fd58b77d489339ef3e340b",
     "figures/cosmological_distances.png": "5d9936084cee005a02ad13850e8ce3fbdc0024f9f9d931513caec30b7dfa2724",
-    "figures/cosmological_distances.svg": "cae545e19e73e6dde0bebf3d32f5e253d900409da998823b4e037d025f5cdf2d",
-    "figures/deceleration_parameter.pdf": "b1668eda5bfbe2a854cb42a428d1679fb4e2742c7fdbfa4cf2f9a726f525901a",
     "figures/deceleration_parameter.png": "49b4fa41ee8f3ad0196d33e45fbcfdc3a968bd83a6c50433d52036194544310d",
-    "figures/deceleration_parameter.svg": "7839e9f957a215bc1fe66ac2e25cc8697c229be4dee9649a7d5ceb04dc142b4d",
-    "figures/density_evolution.pdf": "5438e787642e6a15da77b8c4b72a9df7a8545ce4031a7ae916a063def333f9f1",
     "figures/density_evolution.png": "7f76117e84aefe710e6538e912582db9c52fe2773964d6b34837cf612772b5b2",
-    "figures/density_evolution.svg": "654468d6251d5b1b33f0489e70f257cca165998ac24f5960c5f70ac82da1fcb5",
-    "figures/expansion_history.pdf": "8e749b6293acddb73d3b0d75dbe65f98c6d6fbbf8b26f8b719a92edea5e0be13",
     "figures/expansion_history.png": "a4e424e7e52ec45aa3868a01adca0ffe9274eed1635b856a11392251b490b458",
-    "figures/expansion_history.svg": "ddee68c4f795ca4d85853b59569a041ae92eb6a4f2f5011d1d664cf3ac6f943d",
-    "figures/hubble_history.pdf": "6af7a69515ea8e542766d79c765cfbc64320d7f5a806d297bb6d15b504672d2b",
     "figures/hubble_history.png": "a529df79fbd45321a94c7fe0bf0f549a6f83e52afc8083a1fdf722d706340f58",
-    "figures/hubble_history.svg": "072a4de99e9797c9dcbb36e0cc5983280322e241d3689c088bf873f12443bd4c",
-    "figures/selected_redshifts.pdf": "83991e3823d12ba8d30df8b094a62b421f2a6e5ae3e8f8acdcc14e83c16de414",
     "figures/selected_redshifts.png": "d331c7cf90028c8201c384543cd73b7f3fff4f5f4605149bb1840bcde543dabb",
-    "figures/selected_redshifts.svg": "f3aad1a462ede3b324eb09ca9d2c941c4abc7159d2677eb24cc1ae7b1205d474",
     "tables/expansion_history.csv": "3bf0c5b83e4c2012a23179e462373ebe4e4c659ff81170cb5f433074656ab16d",
     "tables/model_summary.csv": "f86bd695bc6188d0e1825889f99d13e67f22004a2b653e7d64294d0c81f88c18",
     "tables/observables.csv": "38e10a164b6305a527813f3de254b3fe7873c4420f0efbb57182ba6c3e608f26",

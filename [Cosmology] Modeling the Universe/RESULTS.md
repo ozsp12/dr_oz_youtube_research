@@ -56,40 +56,40 @@ See [data_dictionary.csv](data_dictionary.csv) for column definitions and units,
 
 ![Expansion history](figures/expansion_history.png)
 
-[PNG](figures/expansion_history.png) · [PDF](figures/expansion_history.pdf) · [SVG](figures/expansion_history.svg)
+[PNG](figures/expansion_history.png)
 
 ### Hubble history
 
 ![Hubble history](figures/hubble_history.png)
 
-[PNG](figures/hubble_history.png) · [PDF](figures/hubble_history.pdf) · [SVG](figures/hubble_history.svg)
+[PNG](figures/hubble_history.png)
 
 ### Density evolution
 
 ![Density evolution](figures/density_evolution.png)
 
-[PNG](figures/density_evolution.png) · [PDF](figures/density_evolution.pdf) · [SVG](figures/density_evolution.svg)
+[PNG](figures/density_evolution.png)
 
 ### Cosmological distances
 
 ![Cosmological distances](figures/cosmological_distances.png)
 
-[PNG](figures/cosmological_distances.png) · [PDF](figures/cosmological_distances.pdf) · [SVG](figures/cosmological_distances.svg)
+[PNG](figures/cosmological_distances.png)
 
 ### Deceleration parameter
 
 ![Deceleration parameter](figures/deceleration_parameter.png)
 
-[PNG](figures/deceleration_parameter.png) · [PDF](figures/deceleration_parameter.pdf) · [SVG](figures/deceleration_parameter.svg)
+[PNG](figures/deceleration_parameter.png)
 
 ### Selected redshifts
 
 ![Selected redshifts](figures/selected_redshifts.png)
 
-[PNG](figures/selected_redshifts.png) · [PDF](figures/selected_redshifts.pdf) · [SVG](figures/selected_redshifts.svg)
+[PNG](figures/selected_redshifts.png)
 
 ## Scope
 
 Radiation is an effective massless component. The calculation describes homogeneous FLRW expansion; it does not model perturbations, recombination, massive-neutrino transitions or observational likelihoods. Future CPL evolution is a finite phenomenological extrapolation. Milne is an empty-universe benchmark whose a=0 boundary is a coordinate boundary.
 
-Equations and scientific references are documented in the [project README](../README.md).
+Equations and scientific references are documented in the [project README](README.md).
