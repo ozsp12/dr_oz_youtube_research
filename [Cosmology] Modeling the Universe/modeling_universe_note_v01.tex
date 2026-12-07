@@ -1,0 +1,1063 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.25cm,headheight=15pt,headsep=0.7cm,footskip=1cm]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx,booktabs,tabularx,array}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{placeins}
+\usepackage{xurl}
+\usepackage{hyperref}
+\usepackage{bookmark}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue,
+ pdftitle={Modeling the Universe: FLRW Expansion, Cosmological Distances, and Reproducible Numerical Experiments},
+ pdfauthor={Osvaldo L. Santos-Pereira},
+ pdfsubject={Theory, numerical results, and bibliographic review of an eight-model FLRW simulation}}
+\urlstyle{same}
+\numberwithin{equation}{section}
+\captionsetup{font=small,labelfont=bf,skip=8pt}
+\setlength{\parindent}{1.3em}
+\setlength{\parskip}{0.25em}
+\setlength{\emergencystretch}{1.5em}
+\renewcommand{\arraystretch}{1.12}
+\setcounter{tocdepth}{1}
+\allowdisplaybreaks[2]
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Modeling the Universe}
+\fancyhead[R]{\small O. L. Santos-Pereira}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\de}{\mathrm{de}}
+\newcommand{\kmsmpc}{\mathrm{km\,s^{-1}\,Mpc^{-1}}}
+\newcommand{\Gyr}{\mathrm{Gyr}}
+\newcommand{\Mpc}{\mathrm{Mpc}}
+\newcommand{\lcdm}{\ensuremath{\Lambda\mathrm{CDM}}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\figdir}{figures/}
+\title{\vspace{-1.0cm}\textbf{Modeling the Universe}\\[0.35em]
+ \Large FLRW Expansion, Cosmological Distances,\\
+ and Reproducible Numerical Experiments}
+\author{Osvaldo L. Santos-Pereira\\[0.3em]
+ \small Physics Institute, Universidade Federal do Rio de Janeiro (UFRJ)\\
+ \small \href{mailto:olsp@if.ufrj.br}{olsp@if.ufrj.br}\\
+ \small ORCID: \href{https://orcid.org/0000-0003-2231-517X}{0000-0003-2231-517X}}
+\date{Version 1.0 --- 6 December 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+\begin{abstract}
+This note develops the theoretical and numerical foundations of a reproducible calculation of homogeneous and isotropic cosmological expansion. Starting from the Friedmann--Lema\^itre--Robertson--Walker metric and a separately conserved mixture of matter, radiation, and dark energy, we derive the expansion rate, cosmic age, lookback time, density fractions, acceleration history, and four cosmological distance measures. Five illustrative scenarios---flat, open, and closed cosmological-constant models, a constant-equation-of-state model, and a Chevallier--Polarski--Linder model---are compared with the Einstein--de Sitter, radiation-only, and Milne analytic benchmarks. All use $H_0=70\,\kmsmpc$. The flat reference has $\Omega_{m0}=0.3$, $\Omega_{r0}=9\times10^{-5}$, and $\Omega_{\Lambda0}=0.69991$, yielding an age of $13.46141\,\Gyr$, present deceleration parameter $q_0=-0.54982$, and acceleration-transition redshift $z_{\mathrm{acc}}=0.67047$. Among the five scenarios, the chosen evolving-dark-energy example produces the largest sampled departures: approximately $4.24\%$ in the expansion rate and $3.11\%$ in luminosity distance. Adaptive quadrature, stable variable transformations, analytic limits, and consistency relations support a suite of 79 passing numerical checks. The release includes machine-readable tables, reproducible PNG figures, explicit units, and file checksums. A bibliographic review connects the calculation to relativistic cosmology, distance theory, numerical cosmology, and observational studies. The results are conditional forward predictions for prescribed parameters; they are not observational parameter estimates or evidence for a preferred dark-energy model.
+\end{abstract}
+
+\vspace{0.4em}
+\noindent\textbf{Keywords:} FLRW cosmology; Friedmann equations; dark energy; cosmological distances; numerical integration; reproducible research.
+
+\vspace{0.5em}
+\noindent\textbf{Code and numerical data:} simulation version 1.0.1, repository snapshot \code{adb66cd}; full provenance is given in Appendix~\ref{app:reproduction}. The manuscript's figures are rendered from that numerical release.
+
+\clearpage
+\tableofcontents
+\vfill
+\begin{table}[h]
+\centering\small
+\caption{Principal notation and dimensional conventions. A subscript $0$ denotes the present epoch, at which $a_0=1$.}
+\label{tab:notation}
+\begin{tabularx}{\linewidth}{@{}lXl@{}}
+\toprule
+Symbol & Meaning & Units\\
+\midrule
+$t$, $t_0$, $t_{\mathrm L}$ & Cosmic time, present age, and lookback time & Gyr\\
+$a$, $z$ & Scale factor and cosmological redshift & Dimensionless\\
+$H$, $E=H/H_0$ & Expansion rate and normalized expansion rate & $\kmsmpc$, 1\\
+$\rho$, $p$, $w$ & Mass-equivalent density, pressure, and $p/(\rho c^2)$ & $\mathrm{kg\,m^{-3}}$, Pa, 1\\
+$K$, $\Omega_k$ & Spatial-curvature constant and signed curvature fraction & $\mathrm{length}^{-2}$, 1\\
+$\chi$, $\mathcal I$ & Radial comoving coordinate and $\int_0^z\dd z'/E(z')$ & Mpc, 1\\
+$D_{H0}$ & Present Hubble distance, $c/H_0$ & Mpc\\
+$D_C$, $D_M$ & Radial and transverse comoving distances & Mpc\\
+$D_A$, $D_L$ & Angular-diameter and luminosity distances & Mpc\\
+$q$, $\mu$ & Deceleration parameter and distance modulus & 1, mag\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\clearpage
+
+\section{Introduction and bibliographic context}
+\label{sec:introduction}
+
+A background cosmological model answers a precise forward question: given a gravitational theory, a spatial symmetry, and a prescription for the cosmic components, how do expansion and observable distance relations evolve? Its numerical solution is already useful before an observational likelihood is introduced. It permits direct inspection of assumptions, separates geometrical from dynamical effects, and provides a controlled setting in which mathematical identities and limiting cases can be checked. The present project implements that forward problem in general relativity, records its predictions in CSV tables, and exposes the calculation through a single simulation script~\cite{ProjectData}.
+
+The purpose of this note is threefold. First, it derives the equations implemented by the code with explicit dimensional and curvature conventions. Second, it interprets the existing eight-model calculation, including the differences among illustrative cosmological scenarios and the role of exact benchmark solutions. Third, it reviews the literature that gives those calculations their historical, mathematical, computational, and observational context. The numerical values in the results sections come from the project release, rather than from any of the observational papers cited below. Table~\ref{tab:notation} summarizes the notation used throughout.
+
+\subsection{From relativistic geometry to expanding models}
+
+Friedmann's 1922 analysis established dynamical cosmological solutions of the Einstein equations, while Lema\^itre's 1927 work connected an expanding relativistic model with the radial velocities of extragalactic nebulae~\cite{Friedmann1922,Lemaitre1927}. Robertson and Walker developed the geometrical description associated with cosmological spatial symmetry~\cite{Robertson1935,Walker1937}. These contributions should be distinguished conceptually: homogeneity and isotropy restrict the line element, whereas a gravitational field equation and a stress-energy model determine the evolution of its scale factor. A symmetric metric alone does not select a matter content, a present expansion rate, or an expansion history.
+
+The standard pedagogical progression from geometry through the Friedmann and fluid equations to model universes is developed in Ryden's textbook; Weinberg supplies a broader graduate treatment that also connects the homogeneous background to kinetic theory and perturbations~\cite{Ryden2017,Weinberg2008}. This distinction matters for the present project. The background evolution is an essential part of cosmology, but a background calculation is not a calculation of structure formation, an anisotropy power spectrum, or the thermal history of recombination.
+
+\subsection{Distances, acceleration, and observational motivation}
+
+Cosmological distance is not a unique function of redshift. Radial separation on a time slice, transverse angular size, and observed flux define different quantities. Etherington's work provides the geometrical basis of distance reciprocity, and Hogg gives a practical organization of the distance and time conventions used in modern calculations~\cite{Etherington1933,Hogg1999}. This note develops the relations between those quantities explicitly, because a tabulated value labelled only ``distance'' is insufficient to identify the observable it predicts.
+
+The supernova analyses of Riess et al. and Perlmutter et al. provided evidence for accelerated expansion through the luminosity-distance--redshift relation~\cite{Riess1998,Perlmutter1999}. They motivate computing both the kinematic quantity $q(z)$ and the integrated observable $D_L(z)$. These quantities are related but do not contain identical information: $q$ depends on derivatives of the expansion history, whereas a luminosity distance includes an integral of that history and a transverse geometrical factor.
+
+Later analyses illustrate the requirements of quantitative inference. The Planck 2018 cosmological-parameter analysis constrains a specified cosmological model using the cosmic microwave background~\cite{Planck2020}. The Pantheon+ data release and its companion cosmological analysis distinguish the construction of a supernova sample from the treatment of calibration, covariance, and cosmological constraints~\cite{Scolnic2022,Brout2022}. The 2025 DESI DR2 baryon-acoustic-oscillation analysis supplies another route to distance information and examines cosmological implications under different data combinations~\cite{DESI2025}. These works motivate subsequent extensions of the project; their likelihoods and data products are not inputs to the numerical results reported here.
+
+\subsection{Dark-energy phenomenology and numerical precedent}
+
+A cosmological constant is mathematically simple at the homogeneous level: its density is constant and its pressure is negative. Its physical interpretation is a separate theoretical question, discussed in Carroll's review~\cite{Carroll2001}. Replacing it with an assigned function $w(a)$ broadens the family of expansion histories, but does not by itself specify a microscopic theory of dark energy. The Chevallier--Polarski--Linder (CPL) form offers a two-parameter representation of this background freedom~\cite{ChevallierPolarski2001,Linder2003}. Here it is used to compare controlled examples, not to identify an observationally preferred parameter region.
+
+Numerical evaluation of cosmological ages and distances is established methodology. Wright documents a practical cosmology calculator, and Christiansen and Siver develop numerical age and distance calculations for instructional investigations~\cite{Wright2006,Christiansen2012}. The contribution of the present release is therefore its explicit chain from assumptions and derivations to a reproducible implementation, inspectable data, and a documented validation suite. There is no claim of a new expansion law. NumPy, SciPy, and Matplotlib supply the array, numerical-analysis, and rendering layers, respectively~\cite{Harris2020,Virtanen2020,Hunter2007}.
+
+\section{Geometry and dynamical equations}
+\label{sec:theory}
+
+\subsection{FLRW geometry and redshift}
+
+We use metric signature $(-,+,+,+)$, cosmic proper time $t$ for comoving observers, and a dimensionless scale factor normalized by $a(t_0)=1$. With a radial comoving coordinate $\chi$ of length dimension, the FLRW line element is
+\begin{equation}
+\dd s^2=-c^2\dd t^2+a^2(t)\left[\dd\chi^2+S_K^2(\chi)\left(\dd\theta^2+\sin^2\theta\,\dd\phi^2\right)\right],
+\label{eq:metric}
+\end{equation}
+where the constant $K$ has dimensions of inverse length squared and
+\begin{equation}
+S_K(\chi)=
+\begin{cases}
+\sin(\sqrt{K}\,\chi)/\sqrt{K},&K>0,\\
+\chi,&K=0,\\
+\sinh(\sqrt{-K}\,\chi)/\sqrt{-K},&K<0.
+\end{cases}
+\label{eq:sk}
+\end{equation}
+Equations~\eqref{eq:metric}--\eqref{eq:sk} imply a radial proper distance $a\chi$ on a constant-time slice and a sphere area $4\pi a^2S_K^2(\chi)$. The intrinsic scalar curvature of such a slice is ${}^{(3)}R=6K/a^2$. Thus radial and transverse distances need not coincide, even before any observational definition of distance is introduced~\cite{Robertson1935,Walker1937,Ryden2017}.
+
+For a radial light ray, setting $\dd s^2=0$ in Eq.~\eqref{eq:metric} gives $|\dd\chi|=c\,\dd t/a$. Two successive wave crests emitted and received by comoving observers traverse the same comoving interval. Comparing the corresponding integrals gives $\delta t_0/a_0=\delta t_e/a_e$, and hence
+\begin{equation}
+1+z=\frac{a_0}{a_e}=\frac{1}{a_e},\qquad
+H=\frac{\dot a}{a},\qquad
+\frac{\dd z}{\dd t}=-(1+z)H.
+\label{eq:redshift}
+\end{equation}
+Equation~\eqref{eq:redshift} defines the homogeneous cosmological redshift used in this calculation. Peculiar velocities and local gravitational shifts are not additional terms in the simulated background.
+
+\subsection{Stress energy, conservation, and Friedmann equations}
+
+Let $\rho$ denote mass-equivalent density, so that the energy density is $\epsilon=\rho c^2$. Pressure $p$ has the same dimensions as $\epsilon$, and the equation-of-state parameter is $w=p/(\rho c^2)$. For four-velocity normalized by $u^\mu u_\mu=-c^2$, a perfect fluid has stress-energy tensor
+\begin{equation}
+T_{\mu\nu}=\left(\rho+\frac{p}{c^2}\right)u_\mu u_\nu+p\,g_{\mu\nu}.
+\label{eq:stress}
+\end{equation}
+We include any cosmological-constant contribution in the total fluid. In that convention, $\rho_\Lambda=\Lambda c^2/(8\pi G)$ and $p_\Lambda=-\rho_\Lambda c^2$, and the field equation is simply $G_{\mu\nu}=8\pi G T_{\mu\nu}/c^4$. There is no second, explicit $\Lambda$ term in addition to that fluid contribution~\cite{Carroll2001,Weinberg2008}.
+
+Substituting Eqs.~\eqref{eq:metric} and \eqref{eq:stress} into the field equation yields the Friedmann constraint and the acceleration equation,
+\begin{align}
+H^2&=\frac{8\pi G}{3}\rho-\frac{Kc^2}{a^2},\label{eq:friedmann}\\
+\frac{\ddot a}{a}&=-\frac{4\pi G}{3}\left(\rho+\frac{3p}{c^2}\right).\label{eq:acceleration}
+\end{align}
+Local energy-momentum conservation, $\nabla_\mu T^{\mu\nu}=0$, becomes
+\begin{equation}
+\dot\rho+3H\left(\rho+\frac{p}{c^2}\right)=0,
+\qquad
+\frac{\dd\ln\rho}{\dd\ln a}=-3[1+w(a)].
+\label{eq:conservation}
+\end{equation}
+The second expression in Eq.~\eqref{eq:conservation} follows from the first on an expanding branch for a component with $\rho>0$. Differentiating Eq.~\eqref{eq:friedmann} and using Eq.~\eqref{eq:conservation} recovers Eq.~\eqref{eq:acceleration}; the three equations are therefore linked, rather than independent evolution laws.
+
+The simulated components are separately conserved. For pressureless matter, $w_m=0$; for effective massless radiation, $w_r=1/3$. A constant $w$ integrates immediately to
+\begin{equation}
+\rho_i(a)=\rho_{i0}a^{-3(1+w_i)},\qquad
+\rho_m\propto a^{-3},\quad \rho_r\propto a^{-4},\quad \rho_\Lambda=\mathrm{constant}.
+\label{eq:scalings}
+\end{equation}
+Equation~\eqref{eq:scalings} expresses dilution by expansion and, for radiation, the additional redshifting of particle energy. An interacting dark sector would require modified conservation equations; it is outside the present model family.
+
+\subsection{Density parameters and CPL evolution}
+
+The present critical density is $\rho_{c0}=3H_0^2/(8\pi G)$. Define $\Omega_{i0}=\rho_{i0}/\rho_{c0}$ for material components and the signed geometrical quantity $\Omega_{k0}=-Kc^2/H_0^2$. A positive $\Omega_{k0}$ therefore denotes negative spatial curvature. Dividing Eq.~\eqref{eq:friedmann} by $H_0^2$ gives
+\begin{equation}
+E^2(a)\equiv\frac{H^2(a)}{H_0^2}
+=\Omega_{r0}a^{-4}+\Omega_{m0}a^{-3}
++\Omega_{k0}a^{-2}+\Omega_{\de,0}f_{\de}(a),
+\label{eq:e2}
+\end{equation}
+where the dark-energy evolution implied by Eq.~\eqref{eq:conservation} is
+\begin{equation}
+f_{\de}(a)\equiv\frac{\rho_{\de}(a)}{\rho_{\de,0}}
+=\exp\left[-3\int_1^a\bigl(1+w(a')\bigr)\frac{\dd a'}{a'}\right].
+\label{eq:generalde}
+\end{equation}
+The CPL form and its integrated density are~\cite{ChevallierPolarski2001,Linder2003}
+\begin{equation}
+\begin{aligned}
+w(a)&=w_0+w_a(1-a),\\
+f_{\de}(a)&=a^{-3(1+w_0+w_a)}\exp[3w_a(a-1)].
+\end{aligned}
+\label{eq:cpl}
+\end{equation}
+Substitution of the first line of Eq.~\eqref{eq:cpl} into Eq.~\eqref{eq:generalde} gives the second line: the logarithmic term produces the power of $a$, and the term linear in $a$ produces the exponential. A cosmological constant is recovered at $(w_0,w_a)=(-1,0)$, and a constant-$w$ fluid at $w_a=0$.
+
+At the present epoch, $E(1)=1$ and $f_{\de}(1)=1$, so Eq.~\eqref{eq:e2} requires
+\begin{equation}
+\Omega_{r0}+\Omega_{m0}+\Omega_{k0}+\Omega_{\de,0}=1,
+\qquad
+\Omega_{\de,0}=1-\Omega_{r0}-\Omega_{m0}-\Omega_{k0}.
+\label{eq:closure}
+\end{equation}
+For each epoch define $\rho_c(a)=3H^2(a)/(8\pi G)$. The evolving density parameters then read
+\begin{equation}
+\begin{aligned}
+\Omega_r(a)&=\frac{\Omega_{r0}a^{-4}}{E^2(a)},&
+\Omega_m(a)&=\frac{\Omega_{m0}a^{-3}}{E^2(a)},\\
+\Omega_k(a)&=\frac{\Omega_{k0}a^{-2}}{E^2(a)},&
+\Omega_{\de}(a)&=\frac{\Omega_{\de,0}f_{\de}(a)}{E^2(a)}.
+\end{aligned}
+\label{eq:fractions}
+\end{equation}
+Their sum is unity by Eq.~\eqref{eq:e2}. In a curved model, the material fractions alone need not sum to unity, and $\Omega_k$ may be negative. It is a geometrical bookkeeping term, not a negative-density substance.
+
+\subsection{Acceleration and equality epochs}
+
+The deceleration parameter and an equivalent derivative expression are
+\begin{equation}
+q(a)\equiv-\frac{a\ddot a}{\dot a^2}
+=-1-\frac{\dot H}{H^2}
+=-1-\frac{\dd\ln E}{\dd\ln a}.
+\label{eq:qkinematic}
+\end{equation}
+Combining Eqs.~\eqref{eq:acceleration} and \eqref{eq:fractions} gives the form evaluated by the simulator,
+\begin{equation}
+q(a)=\frac12\left\{2\Omega_r(a)+\Omega_m(a)
++[1+3w(a)]\Omega_{\de}(a)\right\}.
+\label{eq:qcomponents}
+\end{equation}
+Curvature affects the denominator of the fractions in Eq.~\eqref{eq:qcomponents} but has no separate term in its numerator. If one formally assigns it $w_k=-1/3$, its acceleration coefficient $1+3w_k$ vanishes; that device does not turn curvature into a material fluid.
+
+For an expanding solution, $q<0$ means $\ddot a>0$. It does not require $\dot H>0$: Eq.~\eqref{eq:qkinematic} gives $\dot H=-(1+q)H^2$, so an accelerating universe with $-1<q<0$ still has a decreasing Hubble parameter. In contrast, $q<-1$ implies increasing $H$.
+
+Matter--radiation equality follows directly from Eq.~\eqref{eq:scalings}. For a cosmological constant, matter--dark-energy equality is equally simple:
+\begin{equation}
+a_{rm}=\frac{\Omega_{r0}}{\Omega_{m0}},\qquad
+a_{m\Lambda}=\left(\frac{\Omega_{m0}}{\Omega_{\Lambda0}}\right)^{1/3},
+\qquad z_\star=a_\star^{-1}-1.
+\label{eq:equality}
+\end{equation}
+Equality does not define the start of acceleration. Setting Eq.~\eqref{eq:qcomponents} to zero for matter, radiation, and $\Lambda$ instead gives
+\begin{equation}
+2\Omega_{\Lambda0}a_{\mathrm{acc}}^4-\Omega_{m0}a_{\mathrm{acc}}-2\Omega_{r0}=0.
+\label{eq:transition}
+\end{equation}
+Equations~\eqref{eq:equality} and \eqref{eq:transition} involve different density balances. With negligible radiation, acceleration starts when $\rho_m=2\rho_\Lambda$, before $\rho_m=\rho_\Lambda$. In a varying-$w$ model the acceleration condition must retain the evolving pressure factor in Eq.~\eqref{eq:qcomponents}.
+
+\section{Cosmic time and distance observables}
+\label{sec:distancetheory}
+
+\subsection{Age, lookback time, and dimensional scales}
+
+For an expanding branch connected to $a=0$ with a finite integral, the age at scale factor $a$ and the lookback time to redshift $z$ are
+\begin{align}
+t(a)&=\frac{1}{H_0}\int_0^a\frac{\dd a'}{a'E(a')},\label{eq:age}\\
+t_{\mathrm L}(z)&=\frac{1}{H_0}\int_0^z\frac{\dd z'}{(1+z')E(z')}
+=t_0-t\bigl((1+z)^{-1}\bigr).\label{eq:lookback}
+\end{align}
+Here and below $E(z)$ is shorthand for $E((1+z)^{-1})$. Equations~\eqref{eq:age}--\eqref{eq:lookback} follow from $\dd t=\dd a/(aH)$ and Eq.~\eqref{eq:redshift}. The scale factor of the earliest stored row is not the lower integration boundary. In particular, the code integrates the stated fluid model to $a=0$ even when the first output sample is $a=10^{-6}$.
+
+The dimensional conversion is fixed by
+\begin{equation}
+t_H\equiv H_0^{-1}=13.96846031\,\Gyr,
+\qquad
+D_{H0}\equiv\frac{c}{H_0}=4282.7494\,\Mpc,
+\label{eq:hubblescales}
+\end{equation}
+for $H_0=70\,\kmsmpc$, $c=299792.458\,\mathrm{km\,s^{-1}}$, $1\,\Mpc=3.0856775814913673\times10^{19}\,\mathrm{km}$, and $1\,\Gyr=3.15576\times10^{16}\,\mathrm{s}$. Equation~\eqref{eq:hubblescales} specifies the scales used in the release. An age is not generally $H_0^{-1}$, since its dimensionless integral depends on the entire expansion history.
+
+The finite-origin assumption deserves attention. A spatially flat de Sitter expanding patch has constant $H$, and its integral in Eq.~\eqref{eq:age} diverges logarithmically at $a=0$. The finite-age convention used by this suite is therefore not a universal definition that can be assigned to every possible FLRW solution.
+
+\subsection{Radial and transverse comoving distances}
+
+Integrating a radial null ray in Eq.~\eqref{eq:metric} and using Eq.~\eqref{eq:redshift} gives
+\begin{equation}
+\mathcal I(z)=\int_0^z\frac{\dd z'}{E(z')},\qquad
+D_C(z)=D_{H0}\mathcal I(z)=\chi(z).
+\label{eq:dc}
+\end{equation}
+The last equality uses the present normalization $a_0=1$ and places the observer at $\chi=0$. The transverse comoving distance follows from the sphere area in the metric:
+\begin{equation}
+D_M(z)=D_{H0}
+\begin{cases}
+\sinh(\sqrt{\Omega_{k0}}\,\mathcal I)/\sqrt{\Omega_{k0}},&\Omega_{k0}>0,\\
+\mathcal I,&\Omega_{k0}=0,\\
+\sin(\sqrt{|\Omega_{k0}|}\,\mathcal I)/\sqrt{|\Omega_{k0}|},&\Omega_{k0}<0.
+\end{cases}
+\label{eq:dm}
+\end{equation}
+Equation~\eqref{eq:dm} is $S_K(D_C)$ rewritten with $\Omega_{k0}=-KD_{H0}^2$. It displays two distinct ways in which curvature affects a distance: through $E$ inside Eq.~\eqref{eq:dc}, and through the transverse conversion itself. For the closed case, this implementation remains on the distance branch before the first antipode~\cite{Hogg1999}.
+
+Expanding the trigonometric or hyperbolic function in Eq.~\eqref{eq:dm} gives a common near-flat expression,
+\begin{equation}
+D_M=D_C\left[1+\frac{\Omega_{k0}\mathcal I^2}{6}
++\frac{\Omega_{k0}^2\mathcal I^4}{120}
++O\!\left(\Omega_{k0}^3\mathcal I^6\right)\right].
+\label{eq:curvatureseries}
+\end{equation}
+Equation~\eqref{eq:curvatureseries} both demonstrates continuity at zero curvature and provides a numerically stable small-argument evaluation. Its sign is fixed by the convention that positive $\Omega_{k0}$ is open geometry.
+
+\subsection{Angular size, flux, and distance duality}
+
+For a proper transverse source size $\ell_\perp$ and a small observed angle $\delta\theta$, define $D_A=\ell_\perp/\delta\theta$. The source scale factor in Eq.~\eqref{eq:metric} then gives
+\begin{equation}
+D_A(z)=\frac{D_M(z)}{1+z}.
+\label{eq:da}
+\end{equation}
+If the emitted bolometric luminosity is $L$ and the observed flux is $F$, define $F=L/(4\pi D_L^2)$. Photon energies and arrival rates each contribute one factor of $(1+z)^{-1}$. For metric propagation along null geodesics and conservation of photon number along the beam, this leads to
+\begin{equation}
+D_L(z)=(1+z)D_M(z)=(1+z)^2D_A(z).
+\label{eq:duality}
+\end{equation}
+Equations~\eqref{eq:da}--\eqref{eq:duality} connect operationally different distances. The final equality is the distance-duality relation associated with reciprocity~\cite{Etherington1933,Hogg1999}. Absorption or photon conversion would require additional physics before interpreting a measured flux with this relation.
+
+The distance modulus is
+\begin{equation}
+\mu(z)=5\log_{10}\!\left(\frac{D_L(z)}{\Mpc}\right)+25.
+\label{eq:modulus}
+\end{equation}
+At $z=0$, all four distances vanish. Equation~\eqref{eq:modulus} is then undefined as a finite real value; the corresponding CSV field is empty rather than zero. This is a mathematical missing value, not missing numerical convergence.
+
+The nearby-universe limit provides a useful diagnostic. Since Eq.~\eqref{eq:qkinematic} implies $E(z)=1+(1+q_0)z+O(z^2)$, Eqs.~\eqref{eq:dc} and \eqref{eq:duality} give
+\begin{equation}
+\begin{aligned}
+D_C(z)&=D_{H0}\left[z-\frac{1+q_0}{2}z^2+O(z^3)\right],\\
+D_L(z)&=D_{H0}\left[z+\frac{1-q_0}{2}z^2+O(z^3)\right].
+\end{aligned}
+\label{eq:lowz}
+\end{equation}
+The first term of Eq.~\eqref{eq:lowz} is the nearby Hubble law. Direct transverse-curvature corrections enter at cubic order, although a change of model parameters can already alter $q_0$.
+
+\subsection{Angular-diameter turnover and horizons}
+
+In a flat model, differentiating Eq.~\eqref{eq:da} and using $\dd D_C/\dd z=c/H(z)$ gives the stationary-point condition
+\begin{equation}
+\left.\frac{\dd D_A}{\dd z}\right|_{z_*}=0
+\quad\Longleftrightarrow\quad
+D_C(z_*)=\frac{(1+z_*)c}{H(z_*)}
+\quad\Longleftrightarrow\quad
+D_A(z_*)=\frac{c}{H(z_*)}.
+\label{eq:damax}
+\end{equation}
+Equation~\eqref{eq:damax} explains why $D_A$ can turn over while $D_L$ continues to grow. The turnover describes an angular-size relation for standard transverse sizes; it does not mean that every distance assigned to the source is decreasing. In curved space the derivative of the transverse function in Eq.~\eqref{eq:dm} must also be retained.
+
+A Hubble distance is also distinct from a horizon. At cosmic time $t$, proper particle and event horizons, when their integrals exist and the relevant cosmological branch is specified, take the form
+\begin{equation}
+D_{\mathrm p}(t)=a(t)c\int_{t_i}^{t}\frac{\dd t'}{a(t')},
+\qquad
+D_{\mathrm e}(t)=a(t)c\int_t^{t_f}\frac{\dd t'}{a(t')}.
+\label{eq:horizons}
+\end{equation}
+The lower and upper endpoints in Eq.~\eqref{eq:horizons} describe the entire causal history or future of the chosen spacetime. They are not supplied merely by evaluating Eq.~\eqref{eq:dc} at $z=1100$. This release tabulates distances over a finite domain and does not calculate event horizons~\cite{Ryden2017,Weinberg2008}.
+
+\section{Analytic benchmark universes}
+\label{sec:benchmarks}
+
+\subsection{Single-fluid flat solutions}
+
+For a spatially flat universe containing one conserved fluid with constant $w>-1$ and present density parameter unity, Eqs.~\eqref{eq:e2} and \eqref{eq:age} integrate to
+\begin{equation}
+E(a)=a^{-3(1+w)/2},\qquad
+H_0t(a)=\frac{2}{3(1+w)}a^{3(1+w)/2},\qquad
+a(t)=\left[\frac{3(1+w)}2H_0t\right]^{2/[3(1+w)]}.
+\label{eq:singlefluid}
+\end{equation}
+The constant deceleration parameter obtained from Eq.~\eqref{eq:singlefluid} is $q=(1+3w)/2$, in agreement with Eq.~\eqref{eq:qcomponents}. The Einstein--de Sitter and radiation-only benchmarks are its $w=0$ and $w=1/3$ cases. They isolate the power laws that appear approximately during matter and radiation domination in a mixed universe~\cite{Ryden2017}.
+
+Writing $x=1+z$, the matter-only benchmark has
+\begin{equation}
+E=x^{3/2},\qquad H_0t=\frac23a^{3/2},\qquad
+\frac{D_C}{D_{H0}}=2(1-x^{-1/2}),\qquad q=\frac12.
+\label{eq:eds}
+\end{equation}
+The radiation-only benchmark instead gives
+\begin{equation}
+E=x^2,\qquad H_0t=\frac12a^2,\qquad
+\frac{D_C}{D_{H0}}=1-x^{-1}=\frac{z}{1+z},\qquad q=1.
+\label{eq:radiation}
+\end{equation}
+Equations~\eqref{eq:eds}--\eqref{eq:radiation} provide exact references for both an age integral and a distance integral, not merely for the algebraic Hubble function. Because both models are flat, $D_M=D_C$.
+
+\subsection{The Milne solution and the meaning of its age}
+
+For the empty model with $\Omega_{k0}=1$, Eq.~\eqref{eq:e2} gives $E=a^{-1}$ and therefore
+\begin{equation}
+a(t)=H_0t,\qquad q=0,\qquad
+\frac{D_C}{D_{H0}}=\ln(1+z),\qquad
+\frac{D_M}{D_{H0}}=\sinh[\ln(1+z)]
+=\frac{z(2+z)}{2(1+z)}.
+\label{eq:milne}
+\end{equation}
+The last equality in Eq.~\eqref{eq:milne} supplies an algebraic distance expression that can be compared with the implementation's hyperbolic function. It tests the open-geometry conversion in addition to the radial integral.
+
+Milne is an expanding FLRW coordinate description of a region of Minkowski spacetime, not a matter-filled hot-Big-Bang model~\cite{Walker1937,Ryden2017}. To see this explicitly, set $t_0=H_0^{-1}$ and $\psi=\chi/(ct_0)$. Its metric becomes
+\begin{equation}
+\dd s^2=-c^2\dd t^2+c^2t^2\left(\dd\psi^2+\sinh^2\psi\,\dd\Omega^2\right)
+=-c^2\dd T^2+\dd R^2+R^2\dd\Omega^2,
+\label{eq:milnemetric}
+\end{equation}
+under $T=t\cosh\psi$ and $R=ct\sinh\psi$. Equation~\eqref{eq:milnemetric} identifies $a=0$ as a boundary of the coordinates rather than a curvature singularity of Minkowski spacetime. The reported $t_0=H_0^{-1}$ is the proper time from that chart origin for its comoving congruence.
+
+\subsection{An exact matter--cosmological-constant age}
+
+A further check uses a flat model with matter and $\Lambda$, but no radiation. With $\Omega_{m0}+\Omega_{\Lambda0}=1$ and both positive, the substitution $y=\sqrt{\Omega_{\Lambda0}/\Omega_{m0}}\,a^{3/2}$ in Eq.~\eqref{eq:age} gives
+\begin{equation}
+H_0t(a)=\frac{2}{3\sqrt{\Omega_{\Lambda0}}}
+\operatorname{arsinh}\!\left(\sqrt{\frac{\Omega_{\Lambda0}}{\Omega_{m0}}}\,a^{3/2}\right).
+\label{eq:matterlambda}
+\end{equation}
+Inverting Eq.~\eqref{eq:matterlambda} yields
+\begin{equation}
+a(t)=\left(\frac{\Omega_{m0}}{\Omega_{\Lambda0}}\right)^{1/3}
+\sinh^{2/3}\!\left(\frac32\sqrt{\Omega_{\Lambda0}}H_0t\right).
+\label{eq:lambdaa}
+\end{equation}
+The early-time limit of Eq.~\eqref{eq:lambdaa} is the matter power law, whereas its late-time limit is exponential expansion. In the validation suite Eq.~\eqref{eq:matterlambda} is checked at $(\Omega_{m0},\Omega_{\Lambda0})=(0.3,0.7)$. It must not be treated as an exact formula for the reference model, whose nonzero radiation changes both the early integrand and the closure value of $\Omega_{\Lambda0}$.
+
+\section{Numerical formulation and reproducibility}
+\label{sec:methods}
+
+\subsection{Model design and sampled domain}
+
+Table~\ref{tab:models} specifies the eight models. The five comparison scenarios share $H_0=70\,\kmsmpc$, $\Omega_{m0}=0.3$, and $\Omega_{r0}=9\times10^{-5}$; closure fixes their dark-energy densities. The curvature cases use $\Omega_{k0}=\pm0.05$, the constant-$w$ case uses $w_0=-0.9$, and the varying case uses $(w_0,w_a)=(-0.9,0.2)$. These are controlled inputs. They are not uncertainty intervals, fitted cosmologies, or a selection of models with equal observational support~\cite{ProjectData}.
+
+\begin{table}[tbp]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.12}
+\caption{Input parameters of the eight models. All use $H_0=70\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ and $a_0=1$; $\Omega_{\mathrm{de},0}$ is derived by closure. Dashes denote inactive dark-energy coefficients, not missing parameter estimates~\cite{ProjectData}.}
+\label{tab:models}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Model & $\Omega_{m0}$ & $\Omega_{r0}$ & $\Omega_{k0}$ & $\Omega_{\mathrm{de},0}$ & $w_0$ & $w_a$ \\
+\midrule
+Flat $\Lambda$CDM & $0.3$ & $9\times10^{-5}$ & $0$ & $0.69991$ & $-1.0$ & $0.0$ \\
+Open $\Lambda$CDM & $0.3$ & $9\times10^{-5}$ & $0.05$ & $0.64991$ & $-1.0$ & $0.0$ \\
+Closed $\Lambda$CDM & $0.3$ & $9\times10^{-5}$ & $-0.05$ & $0.74991$ & $-1.0$ & $0.0$ \\
+Flat $w$CDM & $0.3$ & $9\times10^{-5}$ & $0$ & $0.69991$ & $-0.9$ & $0.0$ \\
+Flat CPL & $0.3$ & $9\times10^{-5}$ & $0$ & $0.69991$ & $-0.9$ & $0.2$ \\
+Einstein--de Sitter & $1$ & $0$ & $0$ & $0$ & --- & --- \\
+Radiation only & $0$ & $1$ & $0$ & $0$ & --- & --- \\
+Milne & $0$ & $0$ & $1$ & $0$ & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The redshift grid combines dense sampling at low redshift with geometric sampling out to $z=1100$ and includes ten selected redshifts exactly. The resulting release has 607 redshift points per model. The history grid runs from $a=10^{-6}$ to $a=2$, contains $a=1$ exactly, and has 601 points per model. Thus the principal tables contain 4,856 observable rows and 4,808 history rows. Selected-redshift quantities are evaluated directly at $z=0,0.1,0.5,1,2,3,5,10,100,1100$; they are not values copied from a rounded nearest-neighbour index.
+
+The calculation is deterministic. Each output point is evaluated by adaptive quadrature of the prescribed background rather than by stepping a time-dependent simulation with random initial conditions. Increasing the number of output samples improves curve resolution and the location of sampled extrema, but does not itself tighten the integration tolerance. The future interval $1<a\leq2$ belongs to the scale-factor history table; the past-light-cone observable interface uses nonnegative redshift.
+
+\subsection{A stable age integral}
+
+Direct evaluation of $E^2$ at very small $a$ contains large inverse powers. Define instead
+\begin{equation}
+P(a)\equiv a^4E^2(a)
+=\Omega_{r0}+\Omega_{m0}a+\Omega_{k0}a^2
++\Omega_{\de,0}a^{1-3(w_0+w_a)}e^{3w_a(a-1)}.
+\label{eq:scaledp}
+\end{equation}
+Equation~\eqref{eq:scaledp} rewrites the age as $H_0t(a)=\int_0^a a'\,\dd a'/\sqrt{P(a')}$. Rescaling $a'=ax$ gives the implemented form
+\begin{equation}
+H_0t(a)=\frac{1}{E(a)}
+\int_0^1 x\sqrt{\frac{P(a)}{P(ax)}}\,\dd x.
+\label{eq:scaledage}
+\end{equation}
+Equation~\eqref{eq:scaledage} follows by taking $a^2/\sqrt{P(a)}=1/E(a)$ outside the integral. The integration interval is fixed and the dimensionless integrand is well behaved for the selected models. In the pure radiation, matter, and Milne limits, the integral equals $1/2$, $2/3$, and $1$, respectively, directly recovering Eqs.~\eqref{eq:eds}--\eqref{eq:milne}. The transformed integral has integrable endpoint behaviour; adaptive quadrature evaluates interior points without directly substituting $a=0$ into the model function.
+
+This treatment also avoids calculating a tiny early cosmic age by subtracting two nearly equal large times. The direct age in Eq.~\eqref{eq:scaledage} and the direct lookback integral are evaluated separately. Their sum provides a useful check against the present age.
+
+\subsection{Light-path integration and numerical controls}
+
+For the redshift integrals, set $u=\ln(1+z)$, so that $a=e^{-u}$. Equations~\eqref{eq:lookback} and \eqref{eq:dc} become
+\begin{equation}
+\begin{aligned}
+H_0t_{\mathrm L}(z)&=\int_0^{\ln(1+z)}\frac{\dd u}{E(e^{-u})},\\
+\mathcal I(z)&=\int_0^{\ln(1+z)}\frac{e^u\,\dd u}{E(e^{-u})}.
+\end{aligned}
+\label{eq:logz}
+\end{equation}
+Equation~\eqref{eq:logz} compresses the large redshift interval while retaining separate age and distance integrands. In the source code the local name \code{chi} denotes $\mathcal I$, a dimensionless quantity. It does not denote the dimensionful radial coordinate $\chi=D_C$ used in Eq.~\eqref{eq:metric}.
+
+SciPy's \code{quad}, based on QUADPACK, evaluates the scaled integrals with requested relative tolerance $2\times10^{-10}$, absolute tolerance $5\times10^{-13}$, and a subdivision limit of 250~\cite{Virtanen2020,Piessens1983,SciPyQuad}. The absolute tolerance applies to the dimensionless integral passed to the routine. The routine's estimated integration error and the tolerance-refinement test are numerical diagnostics, not cosmological confidence intervals. Convergence warnings stop the run instead of being suppressed.
+
+The code also requires finite positive scale factors, an admissible expanding branch with positive $E^2$, and a distance domain before the first closed-model antipode. Dark-energy, matter, and radiation densities are nonnegative in the selected model family; curvature retains its sign. Turnaround or recollapsing histories are not continued through a zero of $H$. These restrictions make the branch assumptions in Eqs.~\eqref{eq:age} and \eqref{eq:dc} explicit.
+
+Transition searches use a logarithmic scale-factor scan and bracketed root solving. A reported transition is conditional on the search interval, $10^{-6}\leq a\leq2$ in this release. Root counts accompany the summaries so that an absent or nonunique event is not silently represented as an arbitrary number. In particular, Milne has $q=0$ identically; that is not an isolated transition from deceleration to acceleration.
+
+\subsection{Data records and provenance}
+
+The release stores model inputs, units, constants, software versions, numerical controls, and checksums in \code{metadata.json}. CSV numbers use 16 significant digits to preserve numerical output; this formatting convention does not assert 16-digit physical accuracy. Undefined quantities use empty numeric fields. The column definitions and units are provided in \code{data_dictionary.csv}, so a reader can interpret the tables independently of the figures~\cite{ProjectData}.
+
+The numerical release used Python 3.12.16, NumPy 2.3.5, SciPy 1.17.0, and Matplotlib 3.10.8. Its metadata identify simulation version 1.0.1. The five article figures were subsequently rendered from the stored CSVs by \code{build_note_figures.py}; they do not introduce a second numerical model. All plot assets remain PNG files in the project's top-level \code{figures/} directory, and all simulation tables remain in its top-level \code{tables/} directory. Appendix~\ref{app:reproduction} gives reproduction commands and the frozen numerical snapshot.
+
+\FloatBarrier
+\section{Numerical results and physical interpretation}
+\label{sec:results}
+
+\subsection{Present ages and the acceleration transition}
+
+Table~\ref{tab:summary} reports the principal present-epoch quantities. The flat reference has $t_0=13.46141157\,\Gyr$ and $q_0=-0.54982$. Within the five scenarios, the closed cosmological-constant case is oldest, at $13.68199792\,\Gyr$, and the CPL case is youngest, at $13.12149938\,\Gyr$. The common value of $H_0$ does not imply a common age, because the integral in Eq.~\eqref{eq:age} weights the whole past expansion history~\cite{ProjectData}.
+
+\begin{table}[tbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\caption{Present ages, deceleration, and transition redshifts from the simulation. Here $z_{\mathrm{rm}}$ denotes radiation--matter equality and $z_{\mathrm{m,de}}$ matter--dark-energy equality. Dashes indicate no applicable unique crossing in $10^{-6}\leq a\leq2$~\cite{ProjectData}.}
+\label{tab:summary}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Model & $t_0\,[\mathrm{Gyr}]$ & $q_0$ & $z_{\mathrm{acc}}$ & $z_{\mathrm{rm}}$ & $z_{\mathrm{m,de}}$ \\
+\midrule
+Flat $\Lambda$CDM & $13.461412$ & $-0.5498200$ & $0.670470$ & $3332.3333$ & $0.326296$ \\
+Open $\Lambda$CDM & $13.253314$ & $-0.4998200$ & $0.629718$ & $3332.3333$ & $0.293930$ \\
+Closed $\Lambda$CDM & $13.681998$ & $-0.5998200$ & $0.709323$ & $3332.3333$ & $0.357155$ \\
+Flat $w$CDM & $13.241778$ & $-0.4448335$ & $0.665167$ & $3332.3333$ & $0.368570$ \\
+Flat CPL & $13.121499$ & $-0.4448335$ & $0.613465$ & $3332.3333$ & $0.383040$ \\
+Einstein--de Sitter & $9.312307$ & $0.5000000$ & --- & --- & --- \\
+Radiation only & $6.984230$ & $1.0000000$ & --- & --- & --- \\
+Milne & $13.968460$ & $0.0000000$ & --- & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At fixed matter and radiation densities, positive curvature parameter $\Omega_{k0}$ reduces $\Omega_{\Lambda0}$ through Eq.~\eqref{eq:closure}. For the open case, the net change in $E^2$ relative to the flat reference is $0.05(a^{-2}-1)$; it is positive in the past. The inverse expansion rate in the age integral is therefore smaller, producing a younger present age. The closed case reverses this change and is older. This conclusion describes the specified comparison at fixed $H_0$, $\Omega_{m0}$, and $\Omega_{r0}$; it is not a general statement about all open and closed cosmologies.
+
+The constant-$w$ and CPL scenarios share $q_0=-0.4448335$, since Eq.~\eqref{eq:qcomponents} at $a=1$ depends on $w_0$ but not separately on $w_a$. Their ages and acceleration redshifts differ because their earlier pressure and density histories differ. Equality of a present derivative diagnostic is therefore insufficient to determine an integrated history.
+
+For the reference, acceleration starts at $z_{\mathrm{acc}}=0.67046978$, whereas matter--dark-energy equality occurs at $z_{m\Lambda}=0.32629556$. Since redshift decreases with cosmic time on the expanding branch, acceleration begins first. The ordering follows from Eqs.~\eqref{eq:equality}--\eqref{eq:transition}: dark energy need not already exceed matter in density for its negative pressure to dominate the acceleration balance. The benchmarks have no applicable unique transition of this kind. Their ages are fixed by the exact factors $2/3$, $1/2$, and $1$ multiplying the Hubble time for matter only, radiation only, and Milne.
+
+\subsection{Expansion histories and the sequence of dominant components}
+
+Figure~\ref{fig:expansion} displays the scale factor against cosmic age for all eight models. Each curve has its own present event at $a=1$. The common horizontal normalization is not a statement that every model reaches that event at the same age. The early-time panel exposes the radiation and matter power laws of Eq.~\eqref{eq:singlefluid}, as well as the linear Milne relation.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.98\linewidth]{\figdir note_expansion_history.png}
+\caption{Scale factor as a function of cosmic age for the eight models. The upper panel covers the stored interval through $a=2$; the lower panel resolves the early histories on logarithmic axes. The dotted horizontal line in the upper panel marks $a=1$, reached at a different age by each model. The five scenarios share the same early matter and radiation inputs. Curves are rendered from \code{expansion_history.csv}~\cite{ProjectData}.}
+\label{fig:expansion}
+\end{figure}
+
+At $a=10^{-6}$ the reference has $\Omega_r\simeq0.996678$, $\Omega_m\simeq0.00332226$, and $q\simeq0.998339$. Its age is approximately $0.7354$ years within the effective-fluid extrapolation. The five scenarios nearly coincide there because their matter and radiation inputs agree and their dark-energy terms are negligible relative to $a^{-4}$. This early numerical agreement is a consequence of the shared model assumptions, not a calculation of changes in the relativistic particle content.
+
+The component fractions in Fig.~\ref{fig:density} make the successive regimes explicit. Equation~\eqref{eq:equality} gives $a_{rm}=3\times10^{-4}$ and $z_{rm}=3332.3333$. Radiation--matter equality lies above the maximum redshift of the observable table, but inside the scale-factor range used for the history and transition search. This explains why the summary can contain a transition redshift larger than 1100 without extrapolating a plotted redshift table.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.98\linewidth]{\figdir note_density_evolution.png}
+\caption{Radiation, matter, and dark-energy fractions for the flat $\Lambda$CDM reference. The curves are the normalized terms of Eq.~\eqref{eq:fractions}. Matter--radiation equality occurs at $a=3\times10^{-4}$; matter--dark-energy equality and the start of acceleration are distinct later events. Only the reference model is shown, so the absence of a curvature curve reflects $\Omega_{k0}=0$~\cite{ProjectData}.}
+\label{fig:density}
+\end{figure}
+
+\begin{samepage}
+By $z=1100$, radiation still contributes approximately $24.829\%$ of $E^2$ in the reference and matter approximately $75.171\%$. The resulting $q\simeq0.624145$ is appreciably above the matter-only value $1/2$. A small present radiation density cannot therefore be dropped from an early-universe age calculation merely because it is negligible today. The value $z=1100$ is a chosen background evaluation; no ionization fraction or recombination epoch is solved for here.
+\par
+\end{samepage}
+
+\subsection{Expansion rates and conditional model differences}
+
+To compare histories with a common normalization, define signed percentage departures from the flat reference by
+\begin{equation}
+\delta_H(z)=100\left[\frac{H(z)}{H_{\mathrm{ref}}(z)}-1\right],
+\qquad
+\delta_{D_L}(z)=100\left[\frac{D_L(z)}{D_{L,\mathrm{ref}}(z)}-1\right].
+\label{eq:departures}
+\end{equation}
+The second expression in Eq.~\eqref{eq:departures} is evaluated only for $z>0$ because its numerator and denominator vanish at the origin. Figure~\ref{fig:hubble} and Table~\ref{tab:departures} use these definitions.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.98\linewidth]{\figdir note_hubble_history.png}
+\caption{Expansion rates for the five scenarios over $0\leq z\leq10$ and their signed percentage departures from the flat reference. All curves have the same present $H_0$. Their largest differences occur at intermediate redshift; the relative differences decrease into the shared matter- and radiation-dominated past. The lower panel uses Eq.~\eqref{eq:departures}~\cite{ProjectData}.}
+\label{fig:hubble}
+\end{figure}
+
+\begin{table}[tbp]
+\centering
+\small
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.12}
+\caption{Signed percentage departures from the flat $\Lambda$CDM reference, defined by $\delta_H=100(H/H_{\rm ref}-1)$ and $\delta_{D_L}=100(D_L/D_{L,\rm ref}-1)$. These comparisons hold the listed inputs fixed and are not observational confidence intervals~\cite{ProjectData}.}
+\label{tab:departures}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Scenario & $\delta_H(1)\,[\%]$ & $\delta_{D_L}(1)\,[\%]$ & $\delta_H(2)\,[\%]$ & $\delta_{D_L}(2)\,[\%]$ \\
+\midrule
+Open $\Lambda$CDM & $+2.389747$ & $-0.985593$ & $+2.245654$ & $-0.616328$ \\
+Closed $\Lambda$CDM & $-2.448272$ & $+1.025695$ & $-2.297256$ & $+0.607646$ \\
+Flat $w$CDM & $+2.575069$ & $-2.031167$ & $+1.539367$ & $-2.036517$ \\
+Flat CPL & $+4.225872$ & $-2.798251$ & $+3.136520$ & $-3.107751$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Among the five scenarios, the CPL choice has the largest sampled $H$ departure, $+4.23812\%$ at $z=0.919732$. Its largest sampled luminosity-distance departure is $-3.10830\%$ at $z=1.939799$. These are extrema among saved samples over $0\leq z\leq10$ for $H$ and $0<z\leq10$ for the distance ratio, and the same extrema occur when the domain is restricted to $z\leq5$. They are not continuously optimized extrema. The $H$ comparison through $z=10$ uses 519 stored samples, and the distance comparison uses the 518 with positive redshift.
+
+The peaks need not occur at the same redshift. A change in $H$ is local in the background history, while $D_C$ accumulates $1/H$ from the observer to the source. For the flat evolving-dark-energy examples, a larger past $H$ reduces the distance integral. At high redshift their $H$ ratios approach unity because the common matter and radiation terms dominate. The integrated distance retains the accumulated contribution from the lower-redshift interval where the curves differed.
+
+\subsection{Distance measures and curvature competition}
+
+Tables~\ref{tab:times} and \ref{tab:distances} provide direct evaluations at the selected redshifts. At $z=1$ in the reference, the age is $5.746725\,\Gyr$, the lookback time is $7.714687\,\Gyr$, and $H=123.2746\,\kmsmpc$. The corresponding distances are $D_C=D_M=3303.510\,\Mpc$, $D_A=1651.755\,\Mpc$, and $D_L=6607.019\,\Mpc$. Their differences follow from their definitions, not from inconsistent evaluations of one quantity~\cite{ProjectData}.
+
+\begin{table}[tbp]
+\centering
+\small
+\setlength{\tabcolsep}{9pt}
+\renewcommand{\arraystretch}{1.12}
+\caption{Flat $\Lambda$CDM predictions at exactly selected redshifts. The entries are direct quadrature results, rounded for display; they are not interpolated observations. The CSV retains sixteen significant digits~\cite{ProjectData}.}
+\label{tab:times}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$z$ & $t(z)\,[\mathrm{Gyr}]$ & $t_{\mathrm{L}}(z)\,[\mathrm{Gyr}]$ & $H(z)\,[\mathrm{km\,s^{-1}\,Mpc^{-1}}]$ \\
+\midrule
+$0$ & $13.46141$ & $0$ & $70$ \\
+$0.1$ & $12.16013$ & $1.301286$ & $73.39465$ \\
+$0.5$ & $8.421002$ & $5.040409$ & $91.61354$ \\
+$1$ & $5.746725$ & $7.714687$ & $123.2746$ \\
+$2$ & $3.222466$ & $10.23895$ & $207.7385$ \\
+$3$ & $2.108906$ & $11.35251$ & $312.4459$ \\
+$5$ & $1.151814$ & $12.3096$ & $567.0283$ \\
+$10$ & $0.4637523$ & $12.99766$ & $1402.304$ \\
+$100$ & $0.01614823$ & $13.44526$ & $39502.36$ \\
+$1100$ & $3.588693\times10^{-4}$ & $13.46105$ & $1.615528\times10^{6}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[tbp]
+\centering
+\small
+\setlength{\tabcolsep}{12pt}
+\renewcommand{\arraystretch}{1.12}
+\caption{Distance predictions for the flat $\Lambda$CDM reference at the same selected redshifts. All distances are in Mpc, and $D_M=D_C$ because $\Omega_{k0}=0$. Different distance definitions give different operational measures~\cite{ProjectData}.}
+\label{tab:distances}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$z$ & $D_C\,[\mathrm{Mpc}]$ & $D_A\,[\mathrm{Mpc}]$ & $D_L\,[\mathrm{Mpc}]$ \\
+\midrule
+$0$ & $0$ & $0$ & $0$ \\
+$0.1$ & $418.4506$ & $380.4096$ & $460.2957$ \\
+$0.5$ & $1888.533$ & $1259.022$ & $2832.799$ \\
+$1$ & $3303.51$ & $1651.755$ & $6607.019$ \\
+$2$ & $5178.965$ & $1726.322$ & $15536.9$ \\
+$3$ & $6354.215$ & $1588.554$ & $25416.86$ \\
+$5$ & $7772.88$ & $1295.48$ & $46637.28$ \\
+$10$ & $9435.744$ & $857.7949$ & $1.037932\times10^{5}$ \\
+$100$ & $12578.61$ & $124.5407$ & $1.270439\times10^{6}$ \\
+$1100$ & $13614.49$ & $12.36557$ & $1.498956\times10^{7}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:distances} shows the reference distance functions and the luminosity-distance differences between scenarios. The largest stored reference $D_A$ is $1747.31723\,\Mpc$ at $z=1.605351$. This is a maximum on the saved grid; Eq.~\eqref{eq:damax} specifies the corresponding continuous stationary-point problem. The discussion retains the distinction between a sampled maximum and a root calculation. At $z=1100$, $D_C\simeq13614.49\,\Mpc$, $D_A\simeq12.36557\,\Mpc$, and $D_L\simeq1.498956\times10^7\,\Mpc$. Reporting only one of these as ``the distance'' would obscure its operational meaning.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.98\linewidth]{\figdir note_cosmological_distances.png}
+\caption{Upper panel: distance measures for the flat reference, where $D_C=D_M$ and the angular-diameter distance turns over while luminosity distance continues to increase. Lower panel: signed luminosity-distance departures for the five scenarios through $z=5$. The nonzero-curvature curves cross the reference because changing curvature affects both the radial expansion integral and its transverse geometrical conversion~\cite{ProjectData}.}
+\label{fig:distances}
+\end{figure}
+
+\begin{samepage}
+At $z=1$, the open cosmological-constant model has a luminosity distance approximately $0.98559\%$ below the reference, despite the hyperbolic transverse geometry of Eq.~\eqref{eq:dm}. The larger past expansion rate shortens its radial integral enough to dominate at that redshift. At $z=10$, its luminosity-distance departure is instead $+2.25325\%$. The closed case changes from $+1.02570\%$ at $z=1$ to $-2.46740\%$ at $z=10$. The reversal demonstrates that one must account for both dynamical and transverse effects before predicting the sign of a curvature-induced distance difference.
+\par
+\end{samepage}
+
+The analytic benchmarks also clarify the turnover. Differentiating their exact distances gives a finite $D_A$ maximum at $z=5/4$ for Einstein--de Sitter, with $D_{A,\max}=8D_{H0}/27$, and at $z=1$ for radiation only, with $D_{A,\max}=D_{H0}/4$. For Milne, Eqs.~\eqref{eq:milne} and \eqref{eq:da} instead give
+\begin{equation}
+D_A^{\mathrm{Milne}}(z)=\frac{D_{H0}}2\left[1-(1+z)^{-2}\right].
+\label{eq:milneda}
+\end{equation}
+Equation~\eqref{eq:milneda} is strictly increasing for finite nonnegative redshift and tends to $D_{H0}/2$. Its largest saved value at the upper grid endpoint is therefore not a finite-redshift physical maximum.
+
+\subsection{Acceleration histories and the finite future interval}
+
+Figure~\ref{fig:q} displays the sign changes of $q$ in the past. All five scenarios accelerate at the present epoch, while the reference passes toward the matter-dominated value at larger redshift within the plotted domain. The CPL and constant-$w$ curves coincide at $z=0$ in $q$ but separate away from it, illustrating the local nature of that agreement.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.98\linewidth]{\figdir note_deceleration_parameter.png}
+\caption{Deceleration parameter for the five scenarios over $0\leq z\leq5$. Negative values indicate acceleration. The horizontal zero line locates the transitions listed in Table~\ref{tab:summary}. The constant-$w$ and CPL examples share $q_0$ because their present $w_0$ and density fractions agree, although their histories differ~\cite{ProjectData}.}
+\label{fig:q}
+\end{figure}
+
+The scale-factor history extends to $a=2$, corresponding formally to $z=-0.5$. There the reference has $t=24.14375050\,\Gyr$, $H=60.11103528\,\kmsmpc$, and $q=-0.92370483$. Its expansion accelerates even though $H$ is still declining. The model equations predict the limiting value $H\to H_0\sqrt{\Omega_{\Lambda0}}=58.56243677\,\kmsmpc$ as $a\to\infty$, but the numerical curve itself covers only the stated finite interval.
+
+For constant $w=-0.9$, the eventual dark-energy-dominated limit is the accelerated power law $a\propto t^{20/3}$, with $q\to-0.85$, rather than an asymptotically constant Hubble rate. At the stored endpoint $a=2$, the model has $q=-0.76644449$ and $H=54.49261490\,\kmsmpc$; matter has not yet become entirely negligible.
+
+For the chosen CPL parameters, Eq.~\eqref{eq:cpl} gives $w(a)=-0.7-0.2a$. It crosses $-1$ at $a=1.5$ and reaches $-1.1$ at $a=2$. At that endpoint the stored values are $t=24.02360743\,\Gyr$, $H=59.43541037\,\kmsmpc$, and $q=-1.06415685$, so $H$ is increasing. The crossing of the dark-energy equation of state through $-1$ and a crossing of the total $q$ through $-1$ need not occur together, since matter still contributes to Eq.~\eqref{eq:qcomponents}. The CPL form is unbounded as $a\to\infty$ when $w_a\ne0$; the finite future plot is a prescribed phenomenological continuation, not an observational prediction of the Universe's final state.
+
+\FloatBarrier
+\section{Validation and the meaning of numerical precision}
+\label{sec:validation}
+
+All 79 entries of \code{validation.csv} pass their stated thresholds. Table~\ref{tab:validation} groups them into fourteen families. The total comprises eight general checks for each of eight models, four analytic checks for each of three benchmarks, one analytic matter--$\Lambda$ age check, and two signed near-flat-curvature checks. The count describes the organization of the suite; it does not count independent physical hypotheses or observational tests~\cite{ProjectData}.
+
+\begin{table}[tbp]
+\centering
+\small
+\setlength{\tabcolsep}{9pt}
+\renewcommand{\arraystretch}{1.12}
+\caption{Maximum recorded residuals by validation family; all $79$ checks pass. The listed quantities use the normalizations described in the text. Residuals near floating-point roundoff do not establish an equivalent physical or global numerical accuracy~\cite{ProjectData}.}
+\label{tab:validation}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Check family & $N$ & Maximum residual & Threshold \\
+\midrule
+Density closure & 8 & $2.22\times10^{-16}$ & $5.00\times10^{-13}$ \\
+Hubble normalization & 8 & $1.11\times10^{-16}$ & $5.00\times10^{-13}$ \\
+Distance duality & 8 & $2.21\times10^{-16}$ & $5.00\times10^{-13}$ \\
+Age--lookback consistency & 8 & $2.54\times10^{-16}$ & $5.00\times10^{-9}$ \\
+Time monotonicity & 8 & $0$ & $1.00\times10^{-13}$ \\
+Finite-difference $q$ & 8 & $2.60\times10^{-11}$ & $2.00\times10^{-7}$ \\
+Nearby Hubble law & 8 & $1.00\times10^{-7}$ & $5.00\times10^{-7}$ \\
+Quadrature refinement & 8 & $2.27\times10^{-16}$ & $5.00\times10^{-9}$ \\
+Analytic benchmark ages & 3 & $4.85\times10^{-16}$ & $5.00\times10^{-9}$ \\
+Analytic benchmark Hubble rates & 3 & $2.34\times10^{-16}$ & $5.00\times10^{-13}$ \\
+Analytic radial distances & 3 & $2.31\times10^{-16}$ & $5.00\times10^{-9}$ \\
+Analytic transverse distances & 3 & $9.09\times10^{-16}$ & $5.00\times10^{-9}$ \\
+Analytic matter--$\Lambda$ age & 1 & $4.40\times10^{-16}$ & $5.00\times10^{-9}$ \\
+Near-flat curvature limit & 2 & $1.43\times10^{-8}$ & $2.00\times10^{-7}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Analytic anchors and independent numerical formulations}
+
+The benchmark ages, Hubble functions, radial distances, and transverse distances are compared with Eqs.~\eqref{eq:eds}, \eqref{eq:radiation}, and \eqref{eq:milne}. The matter--$\Lambda$ age is compared separately with Eq.~\eqref{eq:matterlambda}. These expressions supply mathematical answers known independently of the adaptive quadrature. Their largest recorded relative discrepancy is approximately $9.09\times10^{-16}$ for a benchmark transverse distance. That small residual pertains to these sampled analytic cases; it is not a global error bound for every parameter choice.
+
+The $q$ check evaluates the derivative form of Eq.~\eqref{eq:qkinematic} with a five-point finite difference in $\ln a$, using step $10^{-4}$, and compares it with Eq.~\eqref{eq:qcomponents}. The largest absolute discrepancy is $2.60\times10^{-11}$. This check uses a different numerical route to the same dynamical quantity and can detect an incorrect pressure coefficient or derivative sign.
+
+The age--lookback test compares two directly integrated quantities with $t_0$, normalizing $|t+t_{\mathrm L}-t_0|$ by $t_H$. Its maximum is $2.54\times10^{-16}$. The quadrature-refinement test reduces both requested tolerances by a factor of ten at selected endpoints and intermediate arguments; the largest relative change is $2.27\times10^{-16}$. Stability under this change is useful evidence, but the two evaluations share the same integrator and may use essentially the same adaptive subdivision. A zero recorded change is not proof of exact integration.
+
+\subsection{Construction checks and finite-parameter residuals}
+
+Density closure, $E(1)=1$, and distance duality are primarily consistency checks of the construction. The fractions are normalized by the same $E^2$, and both $D_A$ and $D_L$ are built from $D_M$. Passing these checks detects bookkeeping and coding errors; it does not independently test the validity of general relativity or photon conservation. The duality residual is normalized by $\max(|D_L|,D_{H0})$, which avoids an artificial singular relative error at zero distance.
+
+The nearby-Hubble-law check uses $D_C/(D_{H0}z)-1$ at the finite value $z=10^{-7}$. Equation~\eqref{eq:lowz} predicts a nonzero correction of order $z$. Its maximum residual, approximately $10^{-7}$, includes that physical series correction and should not be read as an integration error of $10^{-7}$.
+
+Similarly, the near-flat test evaluates actual models with $\Omega_{k0}=\pm10^{-8}$ while adjusting dark energy through closure, then compares their $D_M$ with the flat reference. Its residual of approximately $1.43\times10^{-8}$ contains both a small change in the expansion model and a transverse geometrical change. The purpose is continuity as curvature tends to zero, not an estimate that the integral itself is wrong by that amount. Appendix~\ref{app:validation} records the normalization conventions needed to interpret Table~\ref{tab:validation}.
+
+\subsection{Scope of the numerical evidence}
+
+The ordinary checks use compact grids of 16 scale factors and 19 redshifts for this run. The complete output grids also undergo domain checks, but the analytic and derivative comparisons do not independently re-evaluate every saved row. The suite supports the specified background calculations and limiting cases over the stated domain. It is not a formal proof of correctness for all possible parameters or a comparison with a second independently implemented cosmology package.
+
+Numerical precision, parameter uncertainty, and model adequacy are separate issues. Tightening a quadrature tolerance does not constrain $H_0$ or $w_a$. Increasing stored samples does not improve the observational status of a phenomenological model. Conversely, the absence of observational error bars on these tables does not mean that real cosmological parameters are known exactly; it means that the calculation holds them fixed. The CSV precision should be understood as preservation of deterministic outputs under explicitly recorded assumptions.
+
+\FloatBarrier
+\section{Observational context and research development}
+\label{sec:outlook}
+
+\subsection{What can be compared with observations}
+
+The current program maps a parameter vector to theoretical background observables. An inference calculation requires a further layer that maps those quantities to a measured data vector, includes nuisance parameters, and specifies the uncertainty model. For a data vector $\bm d$, a prediction $\bm m(\bm\vartheta)$, and a fixed covariance matrix $C$, a Gaussian residual statistic is
+\begin{equation}
+\chi^2(\bm\vartheta)=\bigl[\bm d-\bm m(\bm\vartheta)\bigr]^T
+C^{-1}\bigl[\bm d-\bm m(\bm\vartheta)\bigr].
+\label{eq:likelihood}
+\end{equation}
+Equation~\eqref{eq:likelihood} is a possible starting point, not a quantity calculated in this release. A defensible analysis must identify the actual likelihood, covariance, calibration terms, priors, and data combinations before quoting parameter intervals or comparing model support. A plot of several theoretical curves alone performs none of those statistical operations.
+
+For supernovae, luminosity distances enter a standardized-magnitude relation of the schematic form
+\begin{equation}
+m_{\mathrm{std}}(z)=M+\mu(z),
+\label{eq:sn}
+\end{equation}
+where $M$ is an absolute-magnitude nuisance parameter and $\mu$ is given by Eq.~\eqref{eq:modulus}. At fixed dimensionless expansion parameters, $D_L\propto H_0^{-1}$, so Eq.~\eqref{eq:sn} contains a zero-point degeneracy between $M$ and $H_0$. Calibration information is required to separate them. The observational procedures and covariance treatment in the supernova literature are therefore substantive parts of the inference problem, not cosmetic additions to a background distance curve~\cite{Riess1998,Perlmutter1999,Brout2022}.
+
+Anisotropic BAO analyses commonly constrain combinations involving the transverse distance and a redshift-dependent radial Hubble distance,
+\begin{equation}
+\frac{D_M(z)}{r_d},\qquad
+\frac{D_H(z)}{r_d},\qquad D_H(z)\equiv\frac{c}{H(z)}.
+\label{eq:bao}
+\end{equation}
+Here $r_d$ is the comoving sound horizon at the baryon drag epoch. The $D_H(z)$ in Eq.~\eqref{eq:bao} is not the constant $D_{H0}=c/H_0$ in Eq.~\eqref{eq:hubblescales}. The present code calculates the ingredients $D_M$ and $H$ but not $r_d$, the sound speed history, or the drag epoch. A quantitative DESI comparison must supply that early-universe calculation or a carefully defined external calibration~\cite{DESI2025}.
+
+Similarly, a background distance evaluated at $z=1100$ does not reproduce a CMB likelihood. Temperature and polarization spectra depend on perturbations, species content, recombination, and other physics beyond the homogeneous integrals. Planck's parameter constraints arise within a much richer calculation~\cite{Planck2020}. The present input $H_0=70\,\kmsmpc$ is consequently neither a Planck estimate nor an attempt to reproduce the Planck best fit.
+
+\subsection{Physical approximations and parameter dependence}
+
+Radiation is represented by one effective massless component that scales as $a^{-4}$ throughout the integration. There is no separation of photon and neutrino species, no massive-neutrino transition, and no change of relativistic degrees of freedom. Formally extending this simple fluid prescription to $a=0$ makes the age integral well defined for the selected models, but does not add inflation, reheating, or a realistic microscopic history. Those limitations matter when interpreting an early-time age as a physical chronology rather than as a result within the stated approximation~\cite{Weinberg2008}.
+
+Homogeneity and isotropy also exclude perturbations and local structure. The code does not predict a growth factor, a matter power spectrum, lensing by an inhomogeneous beam, or peculiar-velocity corrections. Its distances describe the homogeneous background. A dark-energy equation of state specifies a background density through Eq.~\eqref{eq:generalde}; perturbations of that component would require additional information such as an appropriate stress and propagation prescription.
+
+The selected curvature values $\pm0.05$ and dark-energy coefficients are illustrative inputs, not an assertion that these values satisfy present observational bounds. In particular, the CPL example with positive $w_a=0.2$ should not be identified with the preferred parameter region in the specific combinations examined by the 2025 DESI analysis. The review uses that paper as a documented observational motivation for studying evolving equations of state, without transferring any of its statistical significance statements to this simulation~\cite{DESI2025}.
+
+The common normalization permits a useful scaling statement. If all dimensionless density parameters and equation-of-state parameters are held fixed, Eqs.~\eqref{eq:age}, \eqref{eq:dc}, and \eqref{eq:e2} imply
+\begin{equation}
+t\propto H_0^{-1},\qquad D_C,D_M,D_A,D_L\propto H_0^{-1},\qquad
+H(z)\propto H_0.
+\label{eq:h0scaling}
+\end{equation}
+The quantities $E$, $q$, equality redshifts, and the relative departures in Eq.~\eqref{eq:departures} are unchanged under that conditional rescaling. Equation~\eqref{eq:h0scaling} does not describe a change in $H_0$ at fixed dimensional matter or radiation density, because $\Omega_i$ itself then changes through the critical density. Fixing a measured radiation temperature and fixing $\Omega_{r0}$ while varying $H_0$ are different modelling choices.
+
+\subsection{A research programme supported by the release}
+
+The next useful scientific step depends on the question to be answered. A numerical-methods study could compare the quadrature implementation with a separate cosmology library, examine convergence across a wider parameter domain, and track continuous extrema with explicit event solvers. Such work would strengthen numerical verification without requiring new observational claims. It should preserve analytic benchmarks and distinguish a failure of the solver from an inadmissible physical branch.
+
+An observational extension could begin with a clearly identified public supernova release, retaining its covariance and nuisance-parameter conventions~\cite{Scolnic2022,Brout2022}. A proposed comparison between $\Lambda$CDM and CPL would then state whether $H_0$ or an absolute magnitude is calibrated, which parameters vary, which priors are used, and how model complexity is assessed. BAO or CMB information should be added only with the corresponding prediction machinery and consistent early-universe assumptions. Combining published numbers without their likelihood definitions would not provide an equivalent analysis.
+
+For communication and education, the present release already supports a narrower but complete investigation: explain how a change in pressure or curvature alters expansion, age, and distance; reproduce the figure from its CSV; and verify selected values against exact solutions. This is a sound basis for a research presentation because every displayed curve has a specified input model, an equation, and an inspectable numerical record.
+
+\section{Conclusions}
+\label{sec:conclusions}
+
+The project supplies a complete deterministic calculation of FLRW background evolution for eight specified models, with a common present expansion rate and explicit conventions for density, curvature, time, and distance. The theoretical derivation connects the metric and conservation equations to the numerical integrands. Analytic universes anchor the implementation, while the recorded tolerances, data dictionary, and checksums make its outputs reproducible and inspectable.
+
+For the illustrative flat reference, the calculation gives $t_0=13.46141\,\Gyr$, $q_0=-0.54982$, and $z_{\mathrm{acc}}=0.67047$. Matter--dark-energy equality occurs later, at $z=0.32630$, because the acceleration equation weights pressure as well as density. The chosen CPL scenario produces the largest sampled differences among the five comparison scenarios, approximately $+4.24\%$ in $H$ and $-3.11\%$ in $D_L$. The different locations of those departures reflect the distinction between a local expansion rate and an integrated distance.
+
+The curvature examples show why geometrical intuition must be applied to a fully specified comparison. Changing $\Omega_{k0}$ changes both the expansion integral and the transverse-distance relation, and the resulting luminosity-distance difference can reverse sign with redshift. The distance tables also demonstrate the operational distinction between radial, transverse, angular-diameter, and luminosity distances. A finite-grid maximum, a continuous stationary point, a Hubble distance, and a horizon are different mathematical objects.
+
+All 79 recorded checks pass. The strongest analytic comparisons and the independent derivative and age formulations support the implemented background calculation, while the construction checks detect consistency errors. These results establish a documented computational baseline. Observational constraints, uncertainty intervals, structure formation, and the physical origin of dark energy require additional models and data beyond the present release.
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{References}
+% Verified bibliography for the Modeling the Universe research note.
+% This fragment requires the url or hyperref package in the parent document.
+% Journal metadata follow the version of record where it differs from arXiv.
+\begin{thebibliography}{99}
+
+\bibitem{Friedmann1922}
+A.~Friedman,
+``\"Uber die Kr\"ummung des Raumes,''
+\textit{Zeitschrift f\"ur Physik} \textbf{10}, 377--386 (1922).
+\url{https://doi.org/10.1007/BF01332580}.
+
+\bibitem{Lemaitre1927}
+G.~Lema\^itre,
+``Un univers homog\`ene de masse constante et de rayon croissant, rendant compte
+de la vitesse radiale des n\'ebuleuses extra-galactiques,''
+\textit{Annales de la Soci\'et\'e scientifique de Bruxelles, S\'erie A}
+\textbf{47}, 49--59 (1927).
+\url{https://archives.uclouvain.be/ark:/33176/dli000000eVnQ}.
+
+\bibitem{Robertson1935}
+H.~P.~Robertson,
+``Kinematics and World-Structure,''
+\textit{The Astrophysical Journal} \textbf{82}, 284--301 (1935).
+\url{https://doi.org/10.1086/143681}.
+
+\bibitem{Walker1937}
+A.~G.~Walker,
+``On Milne's Theory of World-Structure,''
+\textit{Proceedings of the London Mathematical Society},
+Series 2, \textbf{42}(1), 90--127 (1937).
+\url{https://doi.org/10.1112/plms/s2-42.1.90}.
+
+\bibitem{Etherington1933}
+I.~M.~H.~Etherington,
+``On the Definition of Distance in General Relativity,''
+\textit{The London, Edinburgh, and Dublin Philosophical Magazine and Journal of
+Science}, Series 7, \textbf{15}(100), 761--773 (1933).
+\url{https://doi.org/10.1080/14786443309462220}.
+
+\bibitem{Hogg1999}
+D.~W.~Hogg,
+``Distance Measures in Cosmology,''
+arXiv:astro-ph/9905116 (1999), revised version 4 (2000).
+\url{https://arxiv.org/abs/astro-ph/9905116}.
+
+\bibitem{Carroll2001}
+S.~M.~Carroll,
+``The Cosmological Constant,''
+\textit{Living Reviews in Relativity} \textbf{4}, article 1 (2001).
+\url{https://doi.org/10.12942/lrr-2001-1}.
+
+\bibitem{Ryden2017}
+B.~Ryden,
+\textit{Introduction to Cosmology}, 2nd ed.
+(Cambridge University Press, Cambridge, 2017).
+\url{https://doi.org/10.1017/9781316651087}.
+
+\bibitem{Weinberg2008}
+S.~Weinberg,
+\textit{Cosmology}
+(Oxford University Press, Oxford, 2008).
+\url{https://doi.org/10.1093/oso/9780198526827.001.0001}.
+
+\bibitem{Riess1998}
+A.~G.~Riess, A.~V.~Filippenko, P.~Challis, et al.,
+``Observational Evidence from Supernovae for an Accelerating Universe and a
+Cosmological Constant,''
+\textit{The Astronomical Journal} \textbf{116}(3), 1009--1038 (1998).
+\url{https://doi.org/10.1086/300499}.
+
+\bibitem{Perlmutter1999}
+S.~Perlmutter, G.~Aldering, G.~Goldhaber, et al.
+(Supernova Cosmology Project),
+``Measurements of $\Omega$ and $\Lambda$ from 42 High-Redshift Supernovae,''
+\textit{The Astrophysical Journal} \textbf{517}(2), 565--586 (1999).
+\url{https://doi.org/10.1086/307221}.
+
+\bibitem{ChevallierPolarski2001}
+M.~Chevallier and D.~Polarski,
+``Accelerating Universes with Scaling Dark Matter,''
+\textit{International Journal of Modern Physics D} \textbf{10}(2), 213--223 (2001).
+\url{https://doi.org/10.1142/S0218271801000822}.
+
+\bibitem{Linder2003}
+E.~V.~Linder,
+``Exploring the Expansion History of the Universe,''
+\textit{Physical Review Letters} \textbf{90}, 091301 (2003).
+\url{https://doi.org/10.1103/PhysRevLett.90.091301}.
+
+\bibitem{Planck2020}
+Planck Collaboration, N.~Aghanim, et al.,
+``Planck 2018 Results. VI. Cosmological Parameters,''
+\textit{Astronomy \& Astrophysics} \textbf{641}, A6 (2020).
+\url{https://doi.org/10.1051/0004-6361/201833910}.
+
+\bibitem{Brout2022}
+D.~Brout, D.~Scolnic, B.~Popovic, et al.,
+``The Pantheon+ Analysis: Cosmological Constraints,''
+\textit{The Astrophysical Journal} \textbf{938}, 110 (2022).
+\url{https://doi.org/10.3847/1538-4357/ac8e04}.
+
+\bibitem{Scolnic2022}
+D.~Scolnic, D.~Brout, A.~Carr, et al.,
+``The Pantheon+ Analysis: The Full Data Set and Light-curve Release,''
+\textit{The Astrophysical Journal} \textbf{938}, 113 (2022).
+\url{https://doi.org/10.3847/1538-4357/ac8b7a}.
+
+\bibitem{DESI2025}
+DESI Collaboration, M.~Abdul Karim, et al.,
+``DESI DR2 Results. II. Measurements of Baryon Acoustic Oscillations and
+Cosmological Constraints,''
+\textit{Physical Review D} \textbf{112}, 083515 (2025).
+\url{https://doi.org/10.1103/tr6y-kpc6}.
+
+\bibitem{Christiansen2012}
+J.~L.~Christiansen and A.~Siver,
+``Computing Accurate Age and Distance Factors in Cosmology,''
+\textit{American Journal of Physics} \textbf{80}(5), 367--375 (2012).
+\url{https://doi.org/10.1119/1.3698352}.
+
+\bibitem{Wright2006}
+E.~L.~Wright,
+``A Cosmology Calculator for the World Wide Web,''
+\textit{Publications of the Astronomical Society of the Pacific}
+\textbf{118}, 1711--1715 (2006).
+\url{https://doi.org/10.1086/510102}.
+
+\bibitem{Virtanen2020}
+P.~Virtanen, R.~Gommers, T.~E.~Oliphant, et al.,
+``SciPy 1.0: Fundamental Algorithms for Scientific Computing in Python,''
+\textit{Nature Methods} \textbf{17}, 261--272 (2020).
+\url{https://doi.org/10.1038/s41592-019-0686-2}.
+
+\bibitem{Harris2020}
+C.~R.~Harris, K.~J.~Millman, S.~J.~van der Walt, et al.,
+``Array Programming with NumPy,''
+\textit{Nature} \textbf{585}, 357--362 (2020).
+\url{https://doi.org/10.1038/s41586-020-2649-2}.
+
+\bibitem{Hunter2007}
+J.~D.~Hunter,
+``Matplotlib: A 2D Graphics Environment,''
+\textit{Computing in Science \& Engineering} \textbf{9}(3), 90--95 (2007).
+\url{https://doi.org/10.1109/MCSE.2007.55}.
+
+\bibitem{Piessens1983}
+R.~Piessens, E.~de Doncker-Kapenga, C.~W.~\"Uberhuber, and D.~K.~Kahaner,
+\textit{QUADPACK: A Subroutine Package for Automatic Integration},
+Springer Series in Computational Mathematics, Vol.~1
+(Springer, Berlin and Heidelberg, 1983).
+\url{https://doi.org/10.1007/978-3-642-61786-7}.
+
+\bibitem{SciPyQuad}
+SciPy Developers,
+``scipy.integrate.quad,''
+\textit{SciPy API Reference}, online documentation
+(accessed 6 December 2026).
+\url{https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.quad.html}.
+
+\bibitem{ProjectData}
+Osvaldo L.~Santos-Pereira,
+\textit{Modeling the Universe}, version 1.0.1, code and dataset snapshot
+\texttt{adb66cdfa9ca452b73aa526323085f9f02326620} (2026),
+project folder \texttt{[Cosmology] Modeling the Universe} in the
+\texttt{dr\_oz\_youtube\_research} repository.
+\url{https://github.com/ozsp12/dr_oz_youtube_research/tree/adb66cdfa9ca452b73aa526323085f9f02326620}.
+
+\end{thebibliography}
+
+
+\clearpage
+\appendix
+\section{Reproduction, data files, and manuscript build}
+\label{app:reproduction}
+
+\begin{table}[h]
+\centering\small
+\caption{Numerical files accompanying the note. Counts exclude header rows. The data dictionary defines each column and its unit.}
+\label{tab:files}
+\begin{tabularx}{\linewidth}{@{}lrX@{}}
+\toprule
+File in \code{tables/} & Rows & Role\\
+\midrule
+\code{observables.csv} & 4,856 & Full redshift-dependent predictions\\
+\code{expansion_history.csv} & 4,808 & Past and finite-future evolution in $a$\\
+\code{selected_redshifts.csv} & 80 & Ten exact redshifts for eight models\\
+\code{model_summary.csv} & 8 & Inputs, present values, and transitions\\
+\code{validation.csv} & 79 & Residuals, thresholds, and pass status\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The numerical results analyzed in this note are frozen at simulation version 1.0.1 in repository commit
+\begin{center}
+\small\code{adb66cdfa9ca452b73aa526323085f9f02326620}.
+\end{center}
+The corresponding repository address is provided in Ref.~\cite{ProjectData}. The working project is the folder \code{[Cosmology] Modeling the Universe}. Its numerical metadata record the generation timestamp as 7 December 2026 at 00:19:33 UTC, corresponding to 6 December in the author's S\~ao Paulo time zone. The SHA-256 hash of \code{simulate_universe.py} is
+\begin{center}
+\small\texttt{805f4c0c92857d8edbf2c76d3fc7c761b76c}\break
+\texttt{a96f523dc0f0589e9d7641ebfe5e}.
+\end{center}
+The line break is typographical; the checksum is one continuous 64-character string. Hash verification found agreement for the script and all thirteen generated files covered by its metadata. The manuscript and its additional figures have a separate build manifest, \code{note_manifest.json}, so the original simulation provenance remains distinguishable from the document build.
+
+From the project directory, the following commands reproduce the simulation and its presentation figures, then render the article figures from the resulting tables:
+\begin{verbatim}
+python -m pip install -r requirements.txt
+python simulate_universe.py
+python build_note_figures.py
+\end{verbatim}
+The first script remains the single numerical entry point. The second is a manuscript renderer: it reads stored CSVs and does not repeat the cosmology integrations. To execute only the numerical checks, use \code{python simulate_universe.py --check-only}. A new simulation run updates its metadata timestamp; identical cosmological inputs need not produce byte-identical figure files or metadata across all software environments. The recorded numerical versions identify the environment used for the analyzed snapshot.
+
+The article source includes its bibliography and numerical tables directly. With a standard LaTeX distribution and the PNG assets present in \code{figures/}, it can be compiled using
+\begin{verbatim}
+latexmk -lualatex modeling_universe_note_v01.tex
+\end{verbatim}
+Alternatively, running LuaLaTeX repeatedly resolves the table of contents, references, and citations. The source archive includes the article, its five PNG figures, the scripts, the simulation CSV tables, and the relevant metadata. Figure assets use only PNG; the PDF is the compiled note.
+
+
+
+Table~\ref{tab:files} identifies the machine-readable numerical records. Missing numeric fields denote undefined or unavailable quantities, including the distance modulus at the origin and nonapplicable transition redshifts. They must not be replaced automatically by zeros. The full precision tables are the numerical source for the rounded tables in the text; their digits do not represent observational significant figures.
+
+\section{Validation residual conventions}
+\label{app:validation}
+
+Table~\ref{tab:validation} combines several dimensionless diagnostics. Closure and Hubble normalization are absolute residuals of quantities whose target value is unity. The finite-difference $q$ entry is an absolute difference between two dimensionless evaluations. Age--lookback balance and any violation of time monotonicity are divided by $t_H$. The monotonicity residual is the magnitude of the largest negative increment, or zero when all tested increments have the required sign.
+
+For positive nonzero analytic targets, the benchmark entries use a maximum relative error over the test samples. Distance comparisons exclude $z=0$ when the target distance would vanish. Distance duality instead uses a denominator bounded below by $D_{H0}$. These two normalization choices can be written as
+\begin{equation}
+\epsilon_{\mathrm{rel}}=\max_j\frac{|X_j-X_j^{\mathrm{exact}}|}{|X_j^{\mathrm{exact}}|},
+\qquad
+\epsilon_{\mathrm{dual}}=\max_j\frac{|D_{L,j}-(1+z_j)^2D_{A,j}|}{\max(|D_{L,j}|,D_{H0})}.
+\label{eq:residuals}
+\end{equation}
+Equation~\eqref{eq:residuals} explains why a small denominator at the origin does not contaminate the distance-duality test. The implementation also protects generic relative-error denominators against floating-point underflow.
+
+The near-flat comparison uses the flat distance as its relative reference. The quadrature-refinement comparison uses the tighter-tolerance result as its relative reference. The nearby-Hubble residual is $|D_C(z)/(D_{H0}z)-1|$ at $z=10^{-7}$. As discussed in Section~\ref{sec:validation}, the finite-curvature and finite-redshift comparisons should not be interpreted as direct measurements of quadrature error. The table's thresholds belong to their individual definitions, so comparing raw residual magnitudes across all families does not rank the numerical quality of the corresponding algorithms.
+
+\end{document}

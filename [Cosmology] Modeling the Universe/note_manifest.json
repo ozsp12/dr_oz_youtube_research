@@ -1,0 +1,73 @@
+{
+  "title": "Modeling the Universe: FLRW Expansion, Cosmological Distances, and Reproducible Numerical Experiments",
+  "note_version": "1.0",
+  "manuscript_date": "2026-12-06",
+  "build_timestamp_utc": "2026-12-07T01:10:09.883091+00:00",
+  "author": "Osvaldo L. Santos-Pereira",
+  "numerical_release": {
+    "version": "1.0.1",
+    "repository": "https://github.com/ozsp12/dr_oz_youtube_research",
+    "commit": "adb66cdfa9ca452b73aa526323085f9f02326620",
+    "project_folder": "[Cosmology] Modeling the Universe",
+    "original_metadata": "metadata.json",
+    "original_script_sha256": "805f4c0c92857d8edbf2c76d3fc7c761b76ca96f523dc0f0589e9d7641ebfe5e"
+  },
+  "document": {
+    "pdf": "modeling_universe_note_v01.pdf",
+    "source": "modeling_universe_note_v01.tex",
+    "pages": 27,
+    "numbered_equations": 46,
+    "figures": 5,
+    "tables": 8,
+    "bibliography_entries": 25
+  },
+  "figure_rendering": {
+    "script": "build_note_figures.py",
+    "input": "committed CSV tables",
+    "format": "PNG",
+    "width_inches": 6.6,
+    "dpi": 300,
+    "additional_cosmological_integrations": false
+  },
+  "verification": {
+    "numerical_checks_passed": 79,
+    "numerical_checks_failed": 0,
+    "original_sha256_matches": 14,
+    "unresolved_references": 0,
+    "all_equations_referenced": true,
+    "all_bibliography_entries_cited": true,
+    "visual_layout_review": "Rendered PDF pages inspected; manuscript-size figures and tables readable."
+  },
+  "build": {
+    "engine": "LuaHBTeX 1.18.0 (TeX Live 2025/dev/Debian)",
+    "command": "latexmk -lualatex modeling_universe_note_v01.tex"
+  },
+  "sha256": {
+    "README.md": "0dc31ba6a6b64030788f9e1ee5c61c61370bd4177d98c0181dd8892d8829bafc",
+    "RESULTS.md": "b948d0be6659d15ae4933153e8cd8ae9661afc6fbf7a551cad7fa6a5cd099ee0",
+    "data_dictionary.csv": "6fb33fc573036eb7fed40f93765779dd900cc79a2edb8e9d3a83cce0c5242cd6",
+    "metadata.json": "0615c32831b874a8cef61cdf56263ee95189069e877050842600966378a5ddcb",
+    "requirements.txt": "36aad271b3e0fa6dfccaff6dee33b87e2e5645dda695e9a3e9ee71d7a14bff67",
+    "simulate_universe.py": "805f4c0c92857d8edbf2c76d3fc7c761b76ca96f523dc0f0589e9d7641ebfe5e",
+    "build_note_figures.py": "4a1ebae649e13805af2aefbd272d962a173ba1034b5d2c750e71d9cdc7eb8ce0",
+    "modeling_universe_note_v01.tex": "5202a2707f24451839d93891e1504f1181ea4345603d831bd12e9624626e37a1",
+    "modeling_universe_note_v01.pdf": "5120210ebd9b009797cc7e872ae190be5d5eb5659ae0fbd88cc1316ba01b4fbc",
+    "figures/cosmological_distances.png": "5d9936084cee005a02ad13850e8ce3fbdc0024f9f9d931513caec30b7dfa2724",
+    "figures/deceleration_parameter.png": "49b4fa41ee8f3ad0196d33e45fbcfdc3a968bd83a6c50433d52036194544310d",
+    "figures/density_evolution.png": "7f76117e84aefe710e6538e912582db9c52fe2773964d6b34837cf612772b5b2",
+    "figures/expansion_history.png": "a4e424e7e52ec45aa3868a01adca0ffe9274eed1635b856a11392251b490b458",
+    "figures/hubble_history.png": "a529df79fbd45321a94c7fe0bf0f549a6f83e52afc8083a1fdf722d706340f58",
+    "figures/note_cosmological_distances.png": "212989d2f07e420913883e5f55ffcc4025187c6ff970376868f3831aa4c566c2",
+    "figures/note_deceleration_parameter.png": "c6ed5581b77420430394a535aa17a05e6a0059e7cff553b2c3e951bf2307f920",
+    "figures/note_density_evolution.png": "e0f35a3022e11fdcf148e8aa7cbd830f60aadca1ec84a784afedc0663917d605",
+    "figures/note_expansion_history.png": "bb57b1b5c3e8e98520299dab9cf3ba896604ce15e09252704fb03eda1fa64919",
+    "figures/note_hubble_history.png": "1af039eff92e0a78a065c39023c21ede8e97ad98d9d60f15804911634e7286a5",
+    "figures/selected_redshifts.png": "d331c7cf90028c8201c384543cd73b7f3fff4f5f4605149bb1840bcde543dabb",
+    "tables/expansion_history.csv": "3bf0c5b83e4c2012a23179e462373ebe4e4c659ff81170cb5f433074656ab16d",
+    "tables/model_summary.csv": "f86bd695bc6188d0e1825889f99d13e67f22004a2b653e7d64294d0c81f88c18",
+    "tables/observables.csv": "38e10a164b6305a527813f3de254b3fe7873c4420f0efbb57182ba6c3e608f26",
+    "tables/selected_redshifts.csv": "be031362030c3174e8a6e15729bb4d3814548bbd2b66611e70b9a156dca05518",
+    "tables/validation.csv": "af3d990483fb648c65bb9f3f93e552957e0b0e932bff3181d1de8fe9d3361e43"
+  },
+  "hash_inventory_note": "The manifest and source archive are excluded from their own hash inventory to avoid a circular dependency."
+}
