@@ -1,0 +1,18 @@
+◆ Alcubierre warp drive · 04
+
+How does a cosmological constant change the fluid solutions of the Alcubierre warp drive?
+
+Everton M. C. Abreu, Marcelo B. Ribeiro, and I studied the Einstein equations for the Alcubierre metric with a perfect fluid and a cosmological constant Λ. The fluid has energy density μ and pressure p. The shift function is β, and x is the direction of motion [1].
+
+▸ Transverse shift profiles
+
+For β(t, y) or β(t, z), the equations give Λ = 2π(3μ − p). A real shift requires Λ ≥ 8πμ and Λ ≥ 8πp in the paper’s conventions. Together, these constraints tie the admissible shift profiles to the density and pressure of the fluid [1, §3 and Table II].
+
+▸ The vacuum Burgers branch
+
+For β(t, x), the field equations require Λ = μ = p = 0. Integrating the remaining equation in x gives ∂ₜβ + β ∂ₓβ = h(t), where h(t) is independent of x. With h(t) = 0, this is the inviscid Burgers equation, which can develop shocks from suitable smooth initial profiles [1, §3 and Table II].
+
+▸ Reference
+
+[1] O. L. Santos-Pereira, E. M. C. Abreu, and M. B. Ribeiro, “Perfect fluid warp drive solutions with the cosmological constant,” Eur. Phys. J. Plus 136, 902 (2021).
+https://doi.org/10.1140/epjp/s13360-021-01899-7

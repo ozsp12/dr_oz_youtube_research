@@ -1,0 +1,15 @@
+◆ Cosmology · 20
+Galaxy Mergers in a Fractal Cosmology
+
+Bruno J. Souza, Marcelo B. Ribeiro, and I studied how galaxy mergers affect number counts in a parabolic Lemaître–Tolman–Bondi model. We describe the mass evolution by M_g(z) = M₀(1 + z)^(−q), where z is redshift and q sets the strength of the evolution [1].
+
+▸ Testing the fractal scaling
+
+In the model, cumulative counts scale as a power of observational distance, with fractal dimension D. We used D = 1.5 for 0.1 < z < 1 and D = 0.5 for 1 < z < 6. On a log–log plot, departures from the expected density power law mark where the model’s fractal scaling breaks down [1, §§3–5].
+
+The small-merger-rate approximation, starting from the Local Group scale, supported q up to about 0.2, with the redshift range depending on q. A separate numerical calculation, starting at a scale somewhat smaller than the Local Supercluster, found consistent results up to q = 2.5 and z ≈ 7. The two ranges belong to their respective modelling assumptions [1, §§5–6].
+
+▸ Reference
+
+[1] B. J. Souza, O. L. Santos-Pereira, and M. B. Ribeiro, “Galaxy mergers in a fractal cosmology,” Eur. Phys. J. C 85, 455 (2025).
+https://doi.org/10.1140/epjc/s10052-025-14191-0

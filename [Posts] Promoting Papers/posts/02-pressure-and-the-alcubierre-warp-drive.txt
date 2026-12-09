@@ -1,0 +1,22 @@
+◆ Alcubierre warp drive · 02
+
+What changes when the fluid has pressure?
+
+Everton M. C. Abreu, Marcelo B. Ribeiro, and I compared two matter sources for the Alcubierre metric. A perfect fluid has one pressure in its rest frame. Our parametrized model allows the three spatial stresses shown on the cover to differ [1].
+
+▸ The perfect fluid
+
+Two solution branches return to vacuum and recover the Burgers-type equation from the dust case. The other two give p = 3μ, where p is the pressure and μ is the fluid energy density. In the branch where the shift function β varies along y, Eq. (3.7) gives [1].
+
+(∂ᵧβ)² = −32πμ
+
+A real, nonzero transverse gradient requires μ < 0. For μ > 0, the shift becomes complex.
+
+▸ Direction-dependent stresses
+
+The parametrized fluid also introduces a separate momentum-density parameter. Its equations admit positive μ locally for certain parameter choices. An observer with four-velocity u measures the energy density T(u,u). The energy conditions therefore constrain the full stress–energy tensor, including the spatial stresses and momentum flux [1, §§4 and 6].
+
+▸ Reference
+
+[1] O. L. Santos-Pereira, E. M. C. Abreu, and M. B. Ribeiro, “Fluid dynamics in the warp drive spacetime geometry,” Eur. Phys. J. C 81, 133 (2021).
+https://doi.org/10.1140/epjc/s10052-021-08921-3

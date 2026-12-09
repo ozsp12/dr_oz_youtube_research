@@ -1,0 +1,17 @@
+◆ Mathematical Physics · 18
+What Selects a Lorentz Boost?
+
+In this note I derive the longitudinal Lorentz boost by requiring exact invariance of the one-dimensional wave operator. Null coordinates make the scaling condition explicit [1].
+
+▸ The operator in null coordinates
+
+Set u = ct − x and w = ct + x. Then □ = 4 ∂²/(∂u∂w). Under smooth increasing changes u′ = f(u) and w′ = g(w), the chain rule multiplies the transformed mixed derivative by f′(u)g′(w). Any positive factor preserves the zero condition of the homogeneous wave equation [1].
+
+▸ Fixing the factor
+
+Exact operator invariance requires f′(u)g′(w) = 1 for all u and w. Because the variables are independent, both derivatives must be constant and reciprocal. With coincident origins the transforms are u′ = e^η u and w′ = e^(−η) w, where η is the rapidity and the relative speed with sign is c tanh η. The same factor condition follows from preserving the coefficient of a fixed nonzero mass in the Klein–Gordon equation [1].
+
+▸ Reference
+
+[1] O. L. Santos-Pereira, “Derivation of the Lorentz Transformations from the Wave Operator,” SSRN preprint 7778759 (2026).
+https://ssrn.com/abstract=7778759

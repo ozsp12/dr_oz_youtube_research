@@ -1,0 +1,15 @@
+◆ Geometry · 14
+A Disk with a Boundary at Infinity
+
+The Poincaré disk represents an unbounded geometry inside a finite circle. In these notes I derive this behaviour from a conformal metric that covers positive, zero, and negative Gaussian curvature [1].
+
+▸ One radial coordinate, different distances
+
+Let W be a planar coordinate, r = |W|, and κ the curvature. With the scale at the centre normalized to one, the metric is ds² = |dW|²/(1 + κr²/4)². The same scale acts in every direction at a given point, so the coordinates preserve angles [1].
+
+For κ = +1, the distance from the centre is 2 arctan(r/2) and approaches π at the missing pole. For κ = −1, the chart is the disk r < 2 and the distance is ln[(2 + r)/(2 − r)]. It diverges at the rim. The same hyperbolic distance in relativistic velocity space is the rapidity χ from rest, with speed |v| = c tanh χ [1].
+
+▸ Reference
+
+[1] O. L. Santos-Pereira, “Stereographic Projection and Conformal Models of Constant-Curvature Geometry,” SSRN preprint 7758458 (2026).
+https://ssrn.com/abstract=7758458

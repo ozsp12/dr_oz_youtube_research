@@ -1,0 +1,17 @@
+◆ Radiation Measurements · 19
+Indoor Radon in Campinas
+
+How can a passive detector help distinguish activity in indoor air from activity deposited on a surface? In a survey I coauthored, the same rooms in 70 dwellings in Campinas, Brazil, were monitored during two successive exposure periods spanning the summer and winter seasons [1].
+
+▸ Reading the tracks
+
+We used CR-39 as an alpha-track detector. An automated microscope measured the size and grey level of round tracks. The analysis estimated the joint activity of radon and its progeny in the air near the detector, as well as activity from progeny deposited on the detector surface [1].
+
+▸ What the survey found
+
+The paper reports means for both activity measures and compares them with conditions in the surveyed rooms. Several unpainted, sealant-treated, or lime-treated rooms had above-average values for both measures in both periods. The study discussed the materials in walls, floors, and ceilings as possible sources of indoor radon in this housing stock [1].
+
+▸ Reference
+
+[1] J. C. Hadler, R. S. Neman, P. J. Iunes, O. L. S. Pereira, and S. R. Paulo, “Indoor radon and radon progeny survey at Campinas—Brazil using CR-39: Final results,” Radiat. Meas. 43, S440–S444 (2008).
+https://doi.org/10.1016/j.radmeas.2008.03.020

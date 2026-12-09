@@ -1,0 +1,17 @@
+◆ Number Theory · 15
+Primes in Two Classes
+
+Every odd prime belongs to one of two residue classes modulo 4. The prime number theorem for arithmetic progressions gives each class the same leading count, Li(x)/2. My note uses their difference to introduce Dirichlet L-functions and the generalized Riemann hypothesis [1].
+
+▸ A sign attached to each prime
+
+The character χ₄ is +1 on 1 mod 4, −1 on 3 mod 4, and zero on even integers. Summing χ₄ over primes up to x gives the difference between the two counts. Its complete multiplicativity leads to the Euler product for L(s, χ₄) [1].
+
+▸ The role of the zeros
+
+Taking a logarithmic derivative attaches the weight Λ(n), equal to log p at prime powers n = pᵏ and zero otherwise. The explicit formula relates the weighted difference to the nontrivial zeros of L(s, χ₄). If those zeros lie on Re(s) = ½, the weighted difference is O(x^(½+ε)) for every ε > 0, with an implied constant depending on ε. The conditional estimate measures how closely the two weighted counts track each other [1].
+
+▸ Reference
+
+[1] O. L. Santos-Pereira, “A Gentle Introduction to the Riemann Hypothesis and Its Dirichlet Generalization: From Counting Primes to Current Research,” SSRN preprint 7771938 (2026).
+https://ssrn.com/abstract=7771938

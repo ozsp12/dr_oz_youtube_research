@@ -1,0 +1,15 @@
+◆ Experimental Physics · 21
+Measuring Water Density with Buoyancy
+
+Lower a suspended metal rod into water while the container rests on a balance. The rod’s support holds it in place, and the balance records the downward reaction to the buoyant force. In this laboratory note I use that change to build a density measurement [1].
+
+▸ From force balance to a regression slope
+
+Let M₀ and V₀ be the initial scale reading and volume. After partial immersion the displaced volume is V − V₀. Archimedes’ principle gives M − M₀ = ρ(V − V₀), where M is the new scale reading and ρ is the water density. Fitting M as a function of V therefore gives ρ as the slope [1].
+
+The synthetic classroom data in the article give ρ = (1.011 ± 0.022) g/mL for this fit. The example also illustrates why the choice of response variable matters when both mass and volume carry measurement uncertainty. Contact between the rod and the container introduces additional forces, so the rod should hang freely during a real measurement [1].
+
+▸ Reference
+
+[1] O. L. Santos-Pereira, “Experimental physics laboratory 2: calculating the value of water density using metal rod and water container,” Rev. Bras. Ensino Fís. 47, e20250044 (2025).
+https://doi.org/10.1590/1806-9126-RBEF-2025-0044

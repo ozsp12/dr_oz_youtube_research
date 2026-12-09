@@ -1,0 +1,17 @@
+◆ Mathematics · 17
+Cauchy–Schwarz in a Quadratic
+
+The minimum of a quadratic gives a direct way to read the Cauchy–Schwarz inequality and its equality case [1].
+
+▸ A quadratic built from squared distance
+
+For real vectors a and b with b ≠ 0, set q(t) = ‖a − tb‖². The quadratic is nonnegative for every real t. Its discriminant is therefore nonpositive, giving (a·b)² ≤ ‖a‖²‖b‖². Equality occurs when the minimum is zero, which means that a lies in the span of b [1].
+
+▸ The argument in an inner product space
+
+For a nonzero vector v, project u orthogonally onto the span of v. The squared norm of the residual is ‖u‖² − |⟨u,v⟩|²/‖v‖². Multiplying its nonnegativity by ‖v‖² gives Cauchy–Schwarz in real and complex inner product spaces. The inequality gap is the squared residual scaled by ‖v‖², and the same argument gives the integral form in L² [1].
+
+▸ Reference
+
+[1] O. L. Santos-Pereira, “The Cauchy-Schwarz Inequality From Quadratic Polynomials to Inner Product Spaces,” SSRN preprint 7784942 (2026).
+https://ssrn.com/abstract=7784942

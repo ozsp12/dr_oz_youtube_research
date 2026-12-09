@@ -1,0 +1,18 @@
+◆ Alcubierre warp drive · 01
+
+Can a pressureless fluid source an Alcubierre warp bubble?
+
+In 2020, Everton M. C. Abreu, Marcelo B. Ribeiro, and I investigated this question. In general relativity, “dust” means a fluid with zero pressure (p = 0). In our model, the dust moves with observers whose worldlines are orthogonal to the spatial slices [1].
+
+▸ From Einstein’s equations to Burgers’ equation
+
+The Einstein equations force the dust energy density μ to vanish. The resulting solution is vacuum, and the shift parameter β shown in the figure depends only on time t and position x. Integrating the remaining field equation in x gives Eq. (4.12) of the paper [1].
+
+∂ₜβ + β ∂ₓβ = h(t)
+
+When the boundary conditions set h(t) = 0, this becomes the inviscid Burgers equation. Each characteristic carries a constant value of β and travels with coordinate speed dx/dt = β. Where the initial profile decreases, faster characteristics can catch up with slower ones. The smooth solution then breaks down, and the reduced equation admits shocks in the profile of β [1].
+
+▸ Reference
+
+[1] O. L. Santos-Pereira, E. M. C. Abreu, and M. B. Ribeiro, “Dust content solutions for the Alcubierre warp drive spacetime,” Eur. Phys. J. C 80, 786 (2020).
+https://doi.org/10.1140/epjc/s10052-020-8355-2

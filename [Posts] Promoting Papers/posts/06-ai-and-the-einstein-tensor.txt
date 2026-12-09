@@ -1,0 +1,20 @@
+◆ Alcubierre warp drive · 06
+
+Can a language model derive the Einstein tensor of the Alcubierre metric?
+
+In this SSRN study, I asked ChatGPT and DeepSeek-R1 to calculate the tensor components from the metric. I evaluated their responses for clarity, accuracy, depth, and utility on a ten-point scale [1].
+
+▸ Results of the comparison
+
+The overall scores were 7.1 for DeepSeek-R1 and 6.1 for ChatGPT. DeepSeek-R1 scored higher in clarity (9.0 vs. 7.1) and accuracy (5.5 vs. 3.5). The models tied on depth (7.5) and utility (6.5) [1].
+
+▸ Where the calculation stalled
+
+Both unaided derivations remained incomplete. After I suggested an algebraic form, DeepSeek-R1 identified the Burgers-type equation associated with the vacuum reduction. In a separate retrieval test, supplying an image of the equations enabled both models to extract the tensor components [1].
+
+For this problem, a language model can help explore algebraic reductions. Verifying the resulting tensor calls for an independent symbolic calculation, component by component, using the same metric and curvature conventions [1].
+
+▸ Reference
+
+[1] O. L. Santos-Pereira, “A Comparative Analysis of AI-Generated Physics: DeepSeek-V3 vs. GPT in Calculating the Einstein Tensor for the Alcubierre Warp Drive Metric,” SSRN preprint no. 5133419 (2025, revised 2026).
+https://doi.org/10.2139/ssrn.5133419

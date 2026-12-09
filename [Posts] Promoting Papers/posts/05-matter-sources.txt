@@ -1,0 +1,20 @@
+◆ Alcubierre warp drive · 05
+
+How do different matter sources change the solutions admitted by the same warp drive geometry?
+
+In our Marcel Grossmann Meeting paper, Everton M. C. Abreu, Marcelo B. Ribeiro, and I compared the Einstein equations for the Alcubierre metric with dust, a perfect fluid, an anisotropic fluid, and a perfect fluid with a cosmological constant Λ. Here β is the shift function in the direction of motion x [1].
+
+▸ A common vacuum branch
+
+The dust reduction forces the density μ to vanish. The perfect-fluid reductions also recover a vacuum branch for a longitudinal shift β(t, x). If the boundary data set the integration function to zero, this branch obeys ∂ₜβ + β ∂ₓβ = 0. The inviscid Burgers equation connects the dynamics of the shift to shock formation [1, §4 and Tables 2–4].
+
+▸ Stress, transport, and measured energy
+
+Anisotropic stresses constrain the transverse gradients of β. For a perfect fluid, stress–energy conservation gives spatially uniform pressure and ∂ₜμ + β ∂ₓμ = 0, so μ is constant along curves with dx/dt = β [1, §§3–4].
+
+With Λ = 0, observers normal to the spatial slices measure negative energy density wherever β has a nonzero transverse gradient. Including Λ in the field equations changes the measured matter density and the constraints for real transverse shifts [1, §5 and Table 4].
+
+▸ Reference
+
+[1] O. L. Santos-Pereira, E. M. C. Abreu, and M. B. Ribeiro, “Warp drive dynamic solutions considering different fluid sources,” in The Sixteenth Marcel Grossmann Meeting, Part A, edited by R. Ruffini and G. Vereshchagin (World Scientific, 2023), pp. 840–855.
+https://doi.org/10.1142/9789811269776_0066

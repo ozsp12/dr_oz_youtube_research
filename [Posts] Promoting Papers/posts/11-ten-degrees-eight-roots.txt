@@ -1,0 +1,17 @@
+◆ Mathematics · 11
+Ten Degrees, Eight Roots
+
+The exponents of this tenth-degree polynomial occur in three blocks. Factoring the shared quadratic block puts every root on the unit circle [1].
+
+P(x) = (1 + x + x²)(1 + x⁴ + x⁸)
+
+▸ What the factors count
+
+The first factor has the two nontrivial cube roots of unity. The second factor, multiplied by x⁴ − 1, gives x¹² − 1. Its zeros are the eight twelfth roots that are not fourth roots of unity. Those eight include the two nontrivial cube roots, so the product has two double roots and six simple roots [1].
+
+The cyclotomic factorization is P(x) = Φ₃(x)² Φ₆(x) Φ₁₂(x), where Φ_d collects roots of exact order d. The same logic applies to any product of geometric sums over ℂ. A sum with m terms and exponent step a contributes a simple root of order d exactly when d divides am and d does not divide a. Counting the factors with that property gives the multiplicity [1].
+
+▸ Reference
+
+[1] O. L. Santos-Pereira, “A Tenth-Degree Polynomial Equation: Roots of Unity, Cyclotomic Factorization, and Root Multiplicities of Products of Geometric Sums,” SSRN preprint 7604359 (2026).
+https://ssrn.com/abstract=7604359

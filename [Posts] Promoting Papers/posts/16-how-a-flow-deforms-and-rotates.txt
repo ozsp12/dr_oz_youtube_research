@@ -1,0 +1,15 @@
+◆ Vector Calculus · 16
+How a Flow Deforms and Rotates
+
+The velocity of a fluid parcel’s centre describes its translation. The velocity gradient determines how nearby points move relative to the centre. In these notes I develop the local Cauchy–Helmholtz decomposition and connect it to the whole-space Helmholtz theorem [1].
+
+▸ Deformation and spin at a point
+
+Write J = Dv for the velocity gradient. Its symmetric part S = (J + Jᵀ)/2 controls first-order stretching, and its antisymmetric part A = (J − Jᵀ)/2 describes local spin. In three dimensions, Ah = ½(∇×v) × h for a small displacement h. The trace of S equals ∇·v and gives the local rate of volume change per unit volume [1].
+
+Simple shear v = (κy, 0, 0), where κ is the shear rate, has zero divergence and still stretches selected directions and rotates material elements. For a smooth field of compact support on ℝ³, the global theorem also writes v as a gradient plus a curl. That construction uses the divergence and vorticity throughout space [1].
+
+▸ Reference
+
+[1] O. L. Santos-Pereira, “Notes on Vector Calculus: Helmholtz Theorem,” SSRN preprint 7778798 (2026).
+https://ssrn.com/abstract=7778798

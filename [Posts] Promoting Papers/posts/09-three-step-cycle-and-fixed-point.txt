@@ -1,0 +1,17 @@
+◆ Mathematics · 09
+A Three-Step Cycle and a Fixed Point
+
+Question 8 of Brazil’s 2025/2026 IME mathematics entrance examination asks for real triples that satisfy a cyclic system. Each step applies the same function [1].
+
+f(u) = u + ln(u + √(1 + u²)) = u + arsinh(u)
+
+▸ Why the cycle collapses
+
+The three equations say y = f(x), z = f(y), and x = f(z). The derivative f′(u) = 1 + 1/√(1 + u²) is positive on ℝ. If the first application increases x, each subsequent application increases it again. If the first application decreases x, the iterates keep decreasing. Returning to x after three steps therefore requires f(x) = x.
+
+Since arsinh(x) = 0 only at x = 0, the unique solution is (x, y, z) = (0, 0, 0). The same argument applies to any finite number of iterations of a strictly increasing self-map of a real interval [1].
+
+▸ Reference
+
+[1] O. L. Santos-Pereira, “Solving an Entrance Examination Mathematics Question from the Military Institute of Engineering from Brazil,” SSRN preprint 6779078 (2026).
+https://doi.org/10.2139/ssrn.6779078

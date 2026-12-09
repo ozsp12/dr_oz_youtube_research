@@ -1,0 +1,15 @@
+◆ Mechanics and Geometry · 10
+A Circle and Its Tangent
+
+What can a tangent and a secant tell us about circular motion? In this note I compare the geometric construction with the actual motion of a particle travelling at speed v around a circle of radius R [1].
+
+▸ Two distances, one leading term
+
+Let τ = vt/R, where t is the time elapsed. The normal departure of the particle from the initial tangent is h_c = R(1 − cos τ). Now follow the initial tangent for a distance vt and draw a secant from that point through the centre. The tangent–secant theorem gives h_g(2R + h_g) = (vt)² for the nearer secant segment h_g. Solving gives h_g = R(√(1 + τ²) − 1) [1].
+
+Both distances have leading term Rτ²/2, which yields the centripetal acceleration a_c = v²/R. Their first difference is of fourth order in τ. In relative terms, (h_g − h_c)/h_c = −τ²/6 + O(τ⁴). The error estimate quantifies how far the construction can be carried beyond the instantaneous limit [1].
+
+▸ Reference
+
+[1] O. L. Santos-Pereira, “A Correspondence between Centripetal Acceleration and the Power of a Point Theorem in Plane Geometry,” SSRN preprint 6827064 (2026).
+https://doi.org/10.2139/ssrn.6827064

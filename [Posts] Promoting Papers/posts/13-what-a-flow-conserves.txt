@@ -1,0 +1,17 @@
+◆ Mathematical Physics · 13
+What a Flow Conserves
+
+A material parcel can expand while its mass stays fixed. In these notes I follow that statement from the flow map to the continuity equation and the heat equation [1].
+
+▸ Mass along a trajectory
+
+Let φₜ(a) be the position at time t of a parcel starting at a. The determinant Jₜ(a) of the flow map’s derivative measures the local volume change. Its logarithmic rate of change is the divergence of the velocity along the trajectory. For a mass-conserving flow, the density ρ and volume factor satisfy ρ(φₜ(a), t) Jₜ(a) = ρ(a, 0). A local doubling of volume therefore halves the density [1].
+
+▸ Why fine variations decay faster
+
+Local conservation and Fick’s flux −κ∇ρ give ∂ₜρ = κΔρ for constant diffusivity κ. On an interval of length L with zero Dirichlet boundary values, the nth sine mode decays by the factor exp[−κ(nπ/L)²t]. The n² dependence explains the rapid damping of short wavelengths. Changes in total mass are accounted for by the flux through the endpoints [1].
+
+▸ Reference
+
+[1] O. L. Santos-Pereira, “Flows, Conservation Laws, and Spectral Methods: Selected Results in Partial Differential Equations,” SSRN preprint 7751284 (2026).
+https://ssrn.com/abstract=7751284

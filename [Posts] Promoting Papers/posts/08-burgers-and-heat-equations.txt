@@ -1,0 +1,23 @@
+◆ Alcubierre warp drive · 08
+
+What happens to the reduced Einstein equations when the Alcubierre shift changes sign?
+
+Everton M. C. Abreu, Marcelo B. Ribeiro, and I studied the shift along the direction of motion. In the longitudinal reduction, that shift is β(t, x), where t is time and x is the coordinate along the motion [1, §§2–3].
+
+▸ The sign of the nonlinear term
+
+Adding the {22} and {33} Einstein equations gives a term of the form ∂ₓ(∂ₜβ − β ∂ₓβ) for the original Alcubierre shift. In the sign-reversed variable β̄ = −β, the Burgers expression takes the form ∂ₜβ̄ + β̄ ∂ₓβ̄ [1, §§3.1 and 3.3].
+
+▸ Where the heat equation enters
+
+We introduced an auxiliary constant ν and wrote a viscous Burgers expression u₁ and a heat expression u₂ for the same shift β [1, Eqs. (51a–b)].
+
+u₁ = ∂ₜβ + β ∂ₓβ − ν ∂ₓ²β
+u₂ = ∂ₜβ − (ν/2) ∂ₓ²β
+
+The combination 2u₂ − u₁ cancels the second derivatives and recovers ∂ₜβ − β ∂ₓβ. Both auxiliary equations constrain the same β, so their source terms must be compatible. The constant ν comes from this decomposition. Interpreting it as physical diffusivity would require a matter model consistent with the full Einstein equations [1, Eq. (52), Eqs. (63a–b), and §§4–5].
+
+▸ Reference
+
+[1] O. L. Santos-Pereira, E. M. C. Abreu, and M. B. Ribeiro, “Shift vector sign reversal in the Alcubierre warp drive spacetime geometry and nonlinear Burgers-type dynamics,” Eur. Phys. J. Plus 141, 921 (2026).
+https://doi.org/10.1140/epjp/s13360-026-08079-5

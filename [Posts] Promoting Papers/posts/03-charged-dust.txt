@@ -1,0 +1,18 @@
+◆ Alcubierre warp drive · 03
+
+How do electric and magnetic fields change the warp shift?
+
+Everton M. C. Abreu, Marcelo B. Ribeiro, and I added an electromagnetic stress–energy term to the pressureless dust model. We kept the cosmological constant Λ in the Einstein equations. Here μ is the dust energy density and β is the metric’s shift function [1].
+
+▸ A magnetic field transverse to the motion
+
+In the purely magnetic branch, the equations give Λ = 0 and μ = −B²/3, where B is the magnetic field magnitude. The shift β(t, y, z) satisfies Laplace’s equation in the transverse plane. The equation for its squared transverse gradient has a negative right-hand side when B is real and nonzero, so this branch requires a complex shift [1, Eqs. (5.33), (5.37)–(5.38)].
+
+▸ An electric field along the motion
+
+In the purely electric branch, μ = 0 and Λ = 4πE₁², where E₁ is the electric field component along x in the paper’s normalization. The remaining shift β(t, x) obeys a forced Burgers-type equation. The paper’s energy-condition analysis flags violations of the null and dominant conditions in this case [1, §5.4.2].
+
+▸ Reference
+
+[1] O. L. Santos-Pereira, E. M. C. Abreu, and M. B. Ribeiro, “Charged dust solutions for the warp drive spacetime,” Gen. Relativ. Gravit. 53, 23 (2021).
+https://doi.org/10.1007/s10714-021-02799-y

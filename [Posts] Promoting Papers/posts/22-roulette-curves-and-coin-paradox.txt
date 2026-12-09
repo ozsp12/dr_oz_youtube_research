@@ -1,0 +1,17 @@
+◆ Geometry and Mechanics · 22
+Roulette Curves and the Coin Paradox
+
+A coin rolling around an identical fixed coin turns twice during one orbit. In this paper I derive that result from the geometry of rolling curves and use a related no-slip condition to explain Aristotle’s wheel [1].
+
+▸ Counting the turns of a rolling coin
+
+Let r be the radius of the rolling circle and R the radius of the fixed circle. During external rolling, the moving centre traces a circle of radius R + r. The rotation count in the laboratory frame is (R + r)/r = 1 + R/r. With R = r, the count is two and a point on the moving rim traces a cardioid. External and internal rolling generate epicycloids and hypocycloids respectively [1].
+
+▸ Two rims on one rigid wheel
+
+In Aristotle’s wheel, the two concentric rims share a centre and an angular velocity. When the outer rim rolls without slipping along its supporting line, one revolution advances both centres by the outer circumference. The inner rim slides relative to its own tangent line, accounting for the apparent mismatch between the two circumferences [1].
+
+▸ Reference
+
+[1] O. L. Santos-Pereira, “Roullete curves, coin paradox and Aristotle’s wheel paradox,” Rev. Bras. Ensino Fís. 47, e20250401 (2025).
+https://doi.org/10.1590/1806-9126-RBEF-2025-0401

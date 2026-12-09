@@ -1,0 +1,17 @@
+◆ Mathematical Physics · 12
+From Waves to Light Cones
+
+Which points on a vibrating string can influence the displacement at position x and time t? In these notes I use the one-dimensional wave equation to connect that question to causal structure [1].
+
+▸ The domain of dependence
+
+Set q = ct, where c is the propagation speed. The wave operator factors as (∂q − ∂ₓ)(∂q + ∂ₓ). Its characteristics are the lines q − x = constant and q + x = constant. In d’Alembert’s formula for t ≥ 0, the initial displacement contributes through the two endpoints x ± ct, while the initial velocity contributes through an integral over the interval between them. This interval is the domain of dependence on the initial slice [1].
+
+▸ From characteristics to boosts
+
+Write u = q − x and w = q + x. Independent increasing reparametrizations of u and w preserve the characteristic families and causal order. Exact invariance of the wave operator fixes the product of their derivatives to one. Both derivatives must then be constant, yielding the reciprocal null scalings of a Lorentz boost up to translations [1].
+
+▸ Reference
+
+[1] O. L. Santos-Pereira, “Characteristics, Causality, and Lorentz Boosts: The One-Dimensional Wave Equation,” SSRN preprint 7751281 (2026).
+https://ssrn.com/abstract=7751281
