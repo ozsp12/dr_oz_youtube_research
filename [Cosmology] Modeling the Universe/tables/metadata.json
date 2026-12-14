@@ -1,7 +1,10 @@
 {
   "project": "Modeling the Universe",
   "version": "1.0.1",
-  "generated_at_utc": "2026-12-07T00:19:33.416753+00:00",
+  "output_layout_version": 2,
+  "output_path_base": "Output root: the parent of the tables/ directory containing this metadata file. Applies to file_sha256 keys, validation.details and paper_figure_script.input_tables.",
+  "source_path_base": "Directory containing simulate_universe.py, independent of --output. Applies to script.filename and paper_figure_script.filename; source scripts are not copied into custom output directories.",
+  "generated_at_utc": "2026-12-14T19:10:48.545969+00:00",
   "python": "3.12.16",
   "platform": "Linux",
   "packages": {
@@ -62,7 +65,16 @@
   ],
   "script": {
     "filename": "simulate_universe.py",
-    "sha256": "805f4c0c92857d8edbf2c76d3fc7c761b76ca96f523dc0f0589e9d7641ebfe5e"
+    "sha256": "c9a2ca5614489f763a612738d29efae031100227a43564ebb4d5259039d796f8"
+  },
+  "paper_figure_script": {
+    "filename": "paper/build_note_figures.py",
+    "sha256": "a763ac5fd79b605729c9edb9f1d5b5c05c5bacabd42bcb33910d186ed01fd837",
+    "input_tables": [
+      "tables/expansion_history.csv",
+      "tables/observables.csv"
+    ],
+    "additional_cosmological_integrations": false
   },
   "csv_format": {
     "encoding": "UTF-8",
@@ -77,13 +89,21 @@
     "details": "tables/validation.csv"
   },
   "figure_dimensions": {
-    "PNG_pixels": [
-      1920,
-      1080
-    ],
     "formats": [
       "PNG"
-    ]
+    ],
+    "presentation": {
+      "count": 6,
+      "PNG_pixels": [
+        1920,
+        1080
+      ]
+    },
+    "article": {
+      "count": 5,
+      "width_inches": 6.6,
+      "dpi": 300
+    }
   },
   "assumptions": [
     "Homogeneous FLRW expansion in general relativity.",
@@ -93,14 +113,19 @@
     "Independent adaptive quadrature: increasing output samples changes plot sampling, not quadrature tolerance."
   ],
   "file_sha256": {
-    "RESULTS.md": "b948d0be6659d15ae4933153e8cd8ae9661afc6fbf7a551cad7fa6a5cd099ee0",
-    "data_dictionary.csv": "6fb33fc573036eb7fed40f93765779dd900cc79a2edb8e9d3a83cce0c5242cd6",
     "figures/cosmological_distances.png": "5d9936084cee005a02ad13850e8ce3fbdc0024f9f9d931513caec30b7dfa2724",
     "figures/deceleration_parameter.png": "49b4fa41ee8f3ad0196d33e45fbcfdc3a968bd83a6c50433d52036194544310d",
     "figures/density_evolution.png": "7f76117e84aefe710e6538e912582db9c52fe2773964d6b34837cf612772b5b2",
     "figures/expansion_history.png": "a4e424e7e52ec45aa3868a01adca0ffe9274eed1635b856a11392251b490b458",
     "figures/hubble_history.png": "a529df79fbd45321a94c7fe0bf0f549a6f83e52afc8083a1fdf722d706340f58",
+    "figures/note_cosmological_distances.png": "212989d2f07e420913883e5f55ffcc4025187c6ff970376868f3831aa4c566c2",
+    "figures/note_deceleration_parameter.png": "c6ed5581b77420430394a535aa17a05e6a0059e7cff553b2c3e951bf2307f920",
+    "figures/note_density_evolution.png": "e0f35a3022e11fdcf148e8aa7cbd830f60aadca1ec84a784afedc0663917d605",
+    "figures/note_expansion_history.png": "bb57b1b5c3e8e98520299dab9cf3ba896604ce15e09252704fb03eda1fa64919",
+    "figures/note_hubble_history.png": "1af039eff92e0a78a065c39023c21ede8e97ad98d9d60f15804911634e7286a5",
     "figures/selected_redshifts.png": "d331c7cf90028c8201c384543cd73b7f3fff4f5f4605149bb1840bcde543dabb",
+    "tables/README.md": "df9071b51259007eb2648efe4e913e3646e906da88dbf0fbeb028ce7dbc1a055",
+    "tables/data_dictionary.csv": "6fb33fc573036eb7fed40f93765779dd900cc79a2edb8e9d3a83cce0c5242cd6",
     "tables/expansion_history.csv": "3bf0c5b83e4c2012a23179e462373ebe4e4c659ff81170cb5f433074656ab16d",
     "tables/model_summary.csv": "f86bd695bc6188d0e1825889f99d13e67f22004a2b653e7d64294d0c81f88c18",
     "tables/observables.csv": "38e10a164b6305a527813f3de254b3fe7873c4420f0efbb57182ba6c3e608f26",

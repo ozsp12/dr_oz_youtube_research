@@ -38,7 +38,7 @@
 \newcommand{\Mpc}{\mathrm{Mpc}}
 \newcommand{\lcdm}{\ensuremath{\Lambda\mathrm{CDM}}}
 \newcommand{\code}[1]{\texttt{\detokenize{#1}}}
-\newcommand{\figdir}{figures/}
+\newcommand{\figdir}{../figures/}
 \title{\vspace{-1.0cm}\textbf{Modeling the Universe}\\[0.35em]
  \Large FLRW Expansion, Cosmological Distances,\\
  and Reproducible Numerical Experiments}
@@ -59,7 +59,7 @@ This note develops the theoretical and numerical foundations of a reproducible c
 \noindent\textbf{Keywords:} FLRW cosmology; Friedmann equations; dark energy; cosmological distances; numerical integration; reproducible research.
 
 \vspace{0.5em}
-\noindent\textbf{Code and numerical data:} simulation version 1.0.1, repository snapshot \code{adb66cd}; full provenance is given in Appendix~\ref{app:reproduction}. The manuscript's figures are rendered from that numerical release.
+\noindent\textbf{Reference numerical data:} frozen simulation version 1.0.1, repository snapshot \code{adb66cd}; full provenance is given in Appendix~\ref{app:reproduction}. The manuscript's figures are rendered from that numerical release.
 
 \clearpage
 \tableofcontents
@@ -496,9 +496,9 @@ Transition searches use a logarithmic scale-factor scan and bracketed root solvi
 
 \subsection{Data records and provenance}
 
-The release stores model inputs, units, constants, software versions, numerical controls, and checksums in \code{metadata.json}. CSV numbers use 16 significant digits to preserve numerical output; this formatting convention does not assert 16-digit physical accuracy. Undefined quantities use empty numeric fields. The column definitions and units are provided in \code{data_dictionary.csv}, so a reader can interpret the tables independently of the figures~\cite{ProjectData}.
+The current run's inputs, units, constants, software versions, numerical controls, and checksums are recorded in \code{tables/metadata.json}. CSV numbers use 16 significant digits to preserve numerical output; this formatting convention does not assert 16-digit physical accuracy. Undefined quantities use empty numeric fields. The column definitions and units are provided in \code{tables/data_dictionary.csv}, so a reader can interpret the tables independently of the figures~\cite{ProjectData}.
 
-The numerical release used Python 3.12.16, NumPy 2.3.5, SciPy 1.17.0, and Matplotlib 3.10.8. Its metadata identify simulation version 1.0.1. The five article figures were subsequently rendered from the stored CSVs by \code{build_note_figures.py}; they do not introduce a second numerical model. All plot assets remain PNG files in the project's top-level \code{figures/} directory, and all simulation tables remain in its top-level \code{tables/} directory. Appendix~\ref{app:reproduction} gives reproduction commands and the frozen numerical snapshot.
+The frozen version 1.0.1 release used Python 3.12.16, NumPy 2.3.5, SciPy 1.17.0, and Matplotlib 3.10.8. The reorganized simulation command invokes \code{paper/build_note_figures.py}, which renders article figures from the CSVs without repeating cosmological integrations. All eleven PNG plots are in \code{figures/}; data and their summary are in \code{tables/}. Manuscript prose and embedded tables retain the reference values. Appendix~\ref{app:reproduction} distinguishes frozen provenance from current run metadata.
 
 \FloatBarrier
 \section{Numerical results and physical interpretation}
@@ -1019,26 +1019,27 @@ The numerical results analyzed in this note are frozen at simulation version 1.0
 \begin{center}
 \small\code{adb66cdfa9ca452b73aa526323085f9f02326620}.
 \end{center}
-The corresponding repository address is provided in Ref.~\cite{ProjectData}. The working project is the folder \code{[Cosmology] Modeling the Universe}. Its numerical metadata record the generation timestamp as 7 December 2026 at 00:19:33 UTC, corresponding to 6 December in the author's S\~ao Paulo time zone. The SHA-256 hash of \code{simulate_universe.py} is
+The corresponding repository address is provided in Ref.~\cite{ProjectData}. The working project is \code{[Cosmology] Modeling the Universe}. The frozen release's original metadata record 7 December 2026 at 00:19:33 UTC, corresponding to 6 December in the author's S\~ao Paulo time zone. Its historical \code{simulate_universe.py} SHA-256 is
 \begin{center}
 \small\texttt{805f4c0c92857d8edbf2c76d3fc7c761b76c}\break
 \texttt{a96f523dc0f0589e9d7641ebfe5e}.
 \end{center}
-The line break is typographical; the checksum is one continuous 64-character string. Hash verification found agreement for the script and all thirteen generated files covered by its metadata. The manuscript and its additional figures have a separate build manifest, \code{note_manifest.json}, so the original simulation provenance remains distinguishable from the document build.
+The line break is typographical. This checksum identifies the frozen version 1.0.1 script, not the subsequently reorganized entry point. The original verification covered that script and thirteen generated files. Current script and output hashes are recorded in \code{tables/metadata.json}; \code{paper/note_manifest.json} records the document build and its connection to the reference release.
 
-From the project directory, the following commands reproduce the simulation and its presentation figures, then render the article figures from the resulting tables:
+From the project root, installation and one public simulation command regenerate the numerical tables, their documentation and metadata, and all eleven PNG figures:
 \begin{verbatim}
 python -m pip install -r requirements.txt
 python simulate_universe.py
-python build_note_figures.py
 \end{verbatim}
-The first script remains the single numerical entry point. The second is a manuscript renderer: it reads stored CSVs and does not repeat the cosmology integrations. To execute only the numerical checks, use \code{python simulate_universe.py --check-only}. A new simulation run updates its metadata timestamp; identical cosmological inputs need not produce byte-identical figure files or metadata across all software environments. The recorded numerical versions identify the environment used for the analyzed snapshot.
+The entry point invokes the article renderer in \code{paper/} after generating the CSVs. That renderer performs no additional cosmological integrations. Numerical checks alone are available through \code{python simulate_universe.py --check-only}. Each full simulation run refreshes \code{tables/metadata.json}; identical physical inputs need not produce byte-identical graphics or metadata across software environments.
 
-The article source includes its bibliography and numerical tables directly. With a standard LaTeX distribution and the PNG assets present in \code{figures/}, it can be compiled using
+The manuscript's prose and embedded numerical tables remain fixed to the reference run. A custom simulation updates data and figures, not these manuscript values. Parameter experiments should use a separate destination, for example \code{python simulate_universe.py --output results_custom}, to preserve consistency between the note and its accompanying reference figures.
+
+The source and PDF are in \code{paper/}. The source includes its bibliography and numerical tables directly and reads PNG figures from \code{../figures/}. With a standard LaTeX distribution, compile from the project root using
 \begin{verbatim}
-latexmk -lualatex modeling_universe_note_v01.tex
+latexmk -cd -lualatex paper/modeling_universe_note_v01.tex
 \end{verbatim}
-Alternatively, running LuaLaTeX repeatedly resolves the table of contents, references, and citations. The source archive includes the article, its five PNG figures, the scripts, the simulation CSV tables, and the relevant metadata. Figure assets use only PNG; the PDF is the compiled note.
+Alternatively, run LuaLaTeX repeatedly from \code{paper/} to resolve the contents, references, and citations. Figure assets use only PNG; the PDF is the compiled note. The readable numerical summary is \code{tables/README.md}, and the full column descriptions are in \code{tables/data_dictionary.csv}.
 
 
 

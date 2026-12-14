@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Render manuscript figures from the existing FLRW simulation CSVs.
 
-Run ``python build_note_figures.py`` from any working directory after the
-simulation tables have been generated beside this script. The utility performs
+Run ``python simulate_universe.py`` for the complete simulation and figure build,
+or ``python paper/build_note_figures.py`` from the project root to redraw these
+figures from existing tables. Paths are resolved independently of the working
+directory; ``--project`` selects the directory containing ``tables/``. The utility performs
 no new cosmological calculation. It exports PNG figures 6.6 inches wide at
 300 dpi, with 10–11 pt text intended for a full-width article figure.
 """
@@ -213,10 +215,10 @@ def build(project: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--project", type=Path, default=Path(__file__).resolve().parent,
-                        help="Project root containing tables/ (default: this script's directory).")
+    parser.add_argument("--project", type=Path, default=Path(__file__).resolve().parent.parent,
+                        help="Output root containing tables/ (default: the project root above this paper/ directory).")
     args = parser.parse_args()
-    build(args.project.resolve())
+    build(args.project.expanduser().resolve())
 
 
 if __name__ == "__main__":

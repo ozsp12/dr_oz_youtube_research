@@ -1,0 +1,94 @@
+{
+  "title": "Modeling the Universe: FLRW Expansion, Cosmological Distances, and Reproducible Numerical Experiments",
+  "note_version": "1.0",
+  "manuscript_date": "2026-12-06",
+  "build_timestamp_utc": "2026-12-14T19:13:33.171356+00:00",
+  "author": "Osvaldo L. Santos-Pereira",
+  "numerical_release": {
+    "version": "1.0.1",
+    "repository": "https://github.com/ozsp12/dr_oz_youtube_research",
+    "commit": "adb66cdfa9ca452b73aa526323085f9f02326620",
+    "project_folder": "[Cosmology] Modeling the Universe",
+    "original_metadata": "https://github.com/ozsp12/dr_oz_youtube_research/blob/adb66cdfa9ca452b73aa526323085f9f02326620/%5BCosmology%5D%20Modeling%20the%20Universe/metadata.json",
+    "original_script_sha256": "805f4c0c92857d8edbf2c76d3fc7c761b76ca96f523dc0f0589e9d7641ebfe5e"
+  },
+  "document": {
+    "pdf": "paper/modeling_universe_note_v01.pdf",
+    "source": "paper/modeling_universe_note_v01.tex",
+    "pages": 27,
+    "numbered_equations": 46,
+    "figures": 5,
+    "tables": 8,
+    "bibliography_entries": 25
+  },
+  "figure_rendering": {
+    "script": "paper/build_note_figures.py",
+    "input": "tables/observables.csv and tables/expansion_history.csv",
+    "format": "PNG",
+    "width_inches": 6.6,
+    "dpi": 300,
+    "additional_cosmological_integrations": false,
+    "entry_point": "python simulate_universe.py"
+  },
+  "verification": {
+    "numerical_checks_passed": 79,
+    "numerical_checks_failed": 0,
+    "scientific_csvs_identical_to_original_release": 5,
+    "unresolved_references": 0,
+    "all_equations_referenced": true,
+    "all_bibliography_entries_cited": true,
+    "visual_layout_review": "Rebuilt PDF rendered and inspected; updated reproduction instructions, figures, and tables remain readable."
+  },
+  "build": {
+    "engine": "LuaHBTeX 1.18.0 (TeX Live 2025/dev/Debian)",
+    "command": "latexmk -cd -lualatex paper/modeling_universe_note_v01.tex",
+    "working_directory": "project_root",
+    "build_method": "Equivalent repeated LuaLaTeX passes with a temporary local TeX runtime configuration."
+  },
+  "sha256": {
+    "README.md": "aa421a0f94159ce0987aeed049366ba8c9b35265b53692a66469c7b9ca7a84b0",
+    "figures/cosmological_distances.png": "5d9936084cee005a02ad13850e8ce3fbdc0024f9f9d931513caec30b7dfa2724",
+    "figures/deceleration_parameter.png": "49b4fa41ee8f3ad0196d33e45fbcfdc3a968bd83a6c50433d52036194544310d",
+    "figures/density_evolution.png": "7f76117e84aefe710e6538e912582db9c52fe2773964d6b34837cf612772b5b2",
+    "figures/expansion_history.png": "a4e424e7e52ec45aa3868a01adca0ffe9274eed1635b856a11392251b490b458",
+    "figures/hubble_history.png": "a529df79fbd45321a94c7fe0bf0f549a6f83e52afc8083a1fdf722d706340f58",
+    "figures/note_cosmological_distances.png": "212989d2f07e420913883e5f55ffcc4025187c6ff970376868f3831aa4c566c2",
+    "figures/note_deceleration_parameter.png": "c6ed5581b77420430394a535aa17a05e6a0059e7cff553b2c3e951bf2307f920",
+    "figures/note_density_evolution.png": "e0f35a3022e11fdcf148e8aa7cbd830f60aadca1ec84a784afedc0663917d605",
+    "figures/note_expansion_history.png": "bb57b1b5c3e8e98520299dab9cf3ba896604ce15e09252704fb03eda1fa64919",
+    "figures/note_hubble_history.png": "1af039eff92e0a78a065c39023c21ede8e97ad98d9d60f15804911634e7286a5",
+    "figures/selected_redshifts.png": "d331c7cf90028c8201c384543cd73b7f3fff4f5f4605149bb1840bcde543dabb",
+    "paper/build_note_figures.py": "a763ac5fd79b605729c9edb9f1d5b5c05c5bacabd42bcb33910d186ed01fd837",
+    "paper/modeling_universe_note_v01.pdf": "585b6f96c0ec364b625cfc1cf6d193a81d03872472734c648527fce393524388",
+    "paper/modeling_universe_note_v01.tex": "d76e8f1023ff2737febae96eeaf263931c2950ffef5f472b69d099b0249073f5",
+    "requirements.txt": "e5b691aa403b7a2631c75efe467ca08f69dedd8ece0db3d6c8ca02ffe81f29b5",
+    "simulate_universe.py": "c9a2ca5614489f763a612738d29efae031100227a43564ebb4d5259039d796f8",
+    "tables/README.md": "df9071b51259007eb2648efe4e913e3646e906da88dbf0fbeb028ce7dbc1a055",
+    "tables/data_dictionary.csv": "6fb33fc573036eb7fed40f93765779dd900cc79a2edb8e9d3a83cce0c5242cd6",
+    "tables/expansion_history.csv": "3bf0c5b83e4c2012a23179e462373ebe4e4c659ff81170cb5f433074656ab16d",
+    "tables/metadata.json": "d7f987f3b61eae4398f13c217bf79ab4c76ec5106d8601d6d9f9b217f709ad38",
+    "tables/model_summary.csv": "f86bd695bc6188d0e1825889f99d13e67f22004a2b653e7d64294d0c81f88c18",
+    "tables/observables.csv": "38e10a164b6305a527813f3de254b3fe7873c4420f0efbb57182ba6c3e608f26",
+    "tables/selected_redshifts.csv": "be031362030c3174e8a6e15729bb4d3814548bbd2b66611e70b9a156dca05518",
+    "tables/validation.csv": "af3d990483fb648c65bb9f3f93e552957e0b0e932bff3181d1de8fe9d3361e43"
+  },
+  "hash_inventory_note": "Project-root-relative SHA-256 inventory of the manuscript, scripts, documentation, and generated results. The manifest itself and .gitignore are excluded. This is a snapshot of a completed document build; rerunning the simulation alone does not refresh this manifest or the manuscript numerical text and tables.",
+  "repository_layout_revision": 2,
+  "revision_note": "Manuscript paths and reproduction instructions updated for the paper/, tables/, and figures/ layout. Scientific discussion, reference parameters, and numerical table values remain those of the original note.",
+  "path_base": "project_root",
+  "path_base_description": "All local paths in this manifest are relative to the project directory containing paper/, tables/, figures/, and simulate_universe.py.",
+  "current_run": {
+    "metadata": "tables/metadata.json",
+    "script": "simulate_universe.py",
+    "script_sha256": "c9a2ca5614489f763a612738d29efae031100227a43564ebb4d5259039d796f8",
+    "numerical_version": "1.0.1",
+    "scientific_csvs_byte_identical_to_original_release": [
+      "tables/observables.csv",
+      "tables/expansion_history.csv",
+      "tables/model_summary.csv",
+      "tables/selected_redshifts.csv",
+      "tables/validation.csv"
+    ],
+    "manuscript_values": "Fixed reference run; not rewritten by a simulation run with changed inputs."
+  }
+}
